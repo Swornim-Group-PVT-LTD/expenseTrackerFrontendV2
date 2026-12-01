@@ -7,6 +7,7 @@ import {
   Settings,
   UserRound,
   HelpCircle,
+  KeyRound,
   LogOut,
   Eye,
   EyeOff,
@@ -106,7 +107,7 @@ export default function TopNav() {
 
           {/* Dropdown */}
           {open && (
-            <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-white/10 bg-[#103b35] p-1.5 shadow-xl z-50">
+            <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-white/10 bg-[#103b35] p-1.5 shadow-xl z-50">
               <Link
                 href="/dashboard/profile"
                 className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
@@ -125,6 +126,15 @@ export default function TopNav() {
                 <Settings className="h-4 w-4 mr-2" />
                 {t("Settings")}
               </button>
+
+              <Link
+                href="/dashboard/password-reset-activity"
+                className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
+                onClick={() => setOpen(false)}
+              >
+                <KeyRound className="mr-2 size-4 shrink-0" aria-hidden="true" />
+                {t("Password reset activity")}
+              </Link>
 
               <button
                 className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
