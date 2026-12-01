@@ -114,6 +114,12 @@ const Login = () => {
               </div>
             </div>
 
+            <div className="text-right text-sm">
+              <Link href="/authentication/forgot-password" className="rounded font-semibold text-[#056455] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]">
+                {t("Forgot password?")}
+              </Link>
+            </div>
+
             {message && (
               <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
                 {message}
