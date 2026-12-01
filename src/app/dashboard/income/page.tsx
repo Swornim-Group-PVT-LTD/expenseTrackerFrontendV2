@@ -91,14 +91,10 @@ function Income() {
         <IncomeForm onSuccess={handleRefresh} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 my-4">
-        <div className="h-80">
-          <IncomeLineChart refreshTrigger={refreshTrigger} />
-        </div>
-        <div className="h-80">
-          <IncomeBarChart refreshTrigger={refreshTrigger} />
-        </div>
-      </div>
+      <section aria-label={t("Income charts")} className="my-4 grid gap-4 xl:grid-cols-2">
+        <IncomeLineChart refreshTrigger={refreshTrigger} />
+        <IncomeBarChart refreshTrigger={refreshTrigger} />
+      </section>
 
       {/* Added top margin here */}
       <div className="mt-10">
