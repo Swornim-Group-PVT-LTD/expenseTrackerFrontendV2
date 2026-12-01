@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
   LabelList,
 } from "recharts";
+import { useBalanceVisibility } from "@/app/context/BalanceHideShowContext";
 import { useCurrency } from "@/app/context/CurrencyContext";
 
 const MonthlyIncomeChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
@@ -16,6 +17,7 @@ const MonthlyIncomeChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
     { month: string; amount: number }[]
   >([]);
   const { currency } = useCurrency();
+  const { isVisible } = useBalanceVisibility();
 
   useEffect(() => {
     const fetchMonthlyIncomes = async () => {
@@ -57,7 +59,7 @@ const MonthlyIncomeChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
           {/* Y-Axis (with amount labels) */}
           <YAxis
             tick={{ fontSize: 12 }}
-            tickFormatter={(value) => `${(value / 1000).toFixed(0)}K`}
+            tickFormatter={(value) => isVisible ? `${(value / 1000).toFixed(0)}K` : "XXX"}
             interval={0}
             tickCount={6}
           />
@@ -65,13 +67,13 @@ const MonthlyIncomeChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
           <XAxis dataKey="month" />
           <Tooltip
             formatter={(value) => [
-              `${currency}. ${Number(value).toLocaleString()}`,
+              isVisible ? `${currency}. ${Number(value).toLocaleString()}` : "XXX",
             ]}
           />
 
           <Bar dataKey="amount" fill="#056455">
             {/* Amount labels at top of each bar */}
-            <LabelList dataKey="amount" position="top" />
+            <LabelList dataKey="amount" position="top" formatter={(value) => isVisible ? String(value) : "XXX"} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

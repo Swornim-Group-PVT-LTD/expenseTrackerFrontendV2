@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { dailyLineChartService } from "@/app/services/chartService";
 import { useState, useEffect } from "react";
+import { useBalanceVisibility } from "@/app/context/BalanceHideShowContext";
 import { useCurrency } from "@/app/context/CurrencyContext";
 
 const IncomeLineChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
@@ -17,6 +18,7 @@ const IncomeLineChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
     [],
   );
   const { currency } = useCurrency();
+  const { isVisible } = useBalanceVisibility();
 
   useEffect(() => {
     const fetchChartData = async () => {
@@ -56,7 +58,7 @@ const IncomeLineChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData} margin={{ left: 10, right: 20 }}>
           {/* Y-Axis */}
-          <YAxis tick={{ fontSize: 12 }} />
+          <YAxis tick={{ fontSize: 12 }} tickFormatter={(value) => isVisible ? String(value) : "XXX"} />
 
           {/* X-Axis */}
           <XAxis
@@ -70,7 +72,7 @@ const IncomeLineChart = ({ refreshTrigger }: { refreshTrigger: number }) => {
 
           <Tooltip
             formatter={(value) => [
-              `${currency}. ${Number(value).toLocaleString()}`,
+              isVisible ? `${currency}. ${Number(value).toLocaleString()}` : "XXX",
             ]}
           />
 
