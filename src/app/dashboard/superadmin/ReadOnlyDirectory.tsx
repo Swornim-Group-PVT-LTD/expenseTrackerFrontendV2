@@ -28,7 +28,7 @@ export default function ReadOnlyDirectory({ deleted = false }: { deleted?: boole
         if (deleted) {
           const result = await listOverallUsers(page, controller.signal, "deleted");
           if (controller.signal.aborted) return;
-          setRows(result.data.map((user) => ({
+          setRows(result.data.filter((user) => Boolean(user.deleted_at)).map((user) => ({
             key: user.id,
             cells: [
               user.full_name || "—", user.email, user.user_type || "—",
