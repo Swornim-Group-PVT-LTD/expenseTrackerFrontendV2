@@ -26,6 +26,7 @@ export interface User {
   updated_at: string;
   timezone: string;
   user_type: string;
+  access_role?: "a" | "sa" | null;
   logo_uploads: string | null;
   representative_full_name: string | null;
 }

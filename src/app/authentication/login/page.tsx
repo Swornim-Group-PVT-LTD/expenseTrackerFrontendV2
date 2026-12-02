@@ -37,7 +37,7 @@ const Login = () => {
 
       document.cookie = `access_token=${token}; path=/; Secure; SameSite=Strict`;
       login(user);
-      router.replace("/dashboard");
+      router.replace(user.access_role === "sa" ? "/dashboard/admin-approvals" : "/dashboard");
     } catch (error) {
       loginInProgress.current = false;
       setIsSubmitting(false);
@@ -135,6 +135,10 @@ const Login = () => {
               {!isSubmitting && <ArrowRight className="size-4" aria-hidden="true" />}
             </button>
           </form>
+
+          <Link href="/authentication/request-admin-access" className="mt-4 block text-center text-sm font-semibold text-[#056455] underline-offset-4 hover:underline">
+            {t("Request Admin Access")}
+          </Link>
 
           <p className="mt-6 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">
             {t("Don’t have an account?")}{" "}
