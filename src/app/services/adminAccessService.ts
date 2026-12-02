@@ -6,6 +6,7 @@ import { getSessionToken } from "@/lib/session";
 export type AdminRequest = {
   user_id: number;
   email: string;
+  full_name: string;
   requested_at: string;
   expires_at: string;
   verified_at: string | null;
@@ -58,4 +59,20 @@ export function approveAdminRequest(userId: number) {
 
 export function signOutSuperadmin() {
   return apiClient.post(`${BASE_URL}/api/logout`, {}, { headers: authHeaders() });
+}
+
+export type OverallUser = {
+  id: number;
+  full_name: string;
+  email: string;
+  user_type: string | null;
+  access_role: "a" | "sa" | null;
+  created_at: string | null;
+};
+
+export async function listOverallUsers(page: number, signal: AbortSignal) {
+  const { data } = await apiClient.get<{ data: OverallUser[]; last_page: number }>(`${endpoint}/users`, {
+    params: { page }, headers: authHeaders(), signal,
+  });
+  return data;
 }

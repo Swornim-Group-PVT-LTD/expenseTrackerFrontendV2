@@ -18,9 +18,11 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useBalanceVisibility } from "../context/BalanceHideShowContext";
+import { superadminRoutes } from "@/lib/superadminRoutes";
+import { signOutSuperadmin } from "@/app/services/adminAccessService";
 import AccountLogo from "./AccountLogo";
 
-export default function TopNav() {
+export default function TopNav({ superadmin = false }: { superadmin?: boolean }) {
   const { t } = useTranslation();
   const { collapsed } = useSidebar();
   const router = useRouter();
@@ -57,7 +59,7 @@ export default function TopNav() {
       }`}
     >
       <Link
-        href="/dashboard"
+        href={superadmin ? superadminRoutes.requests : "/dashboard"}
         aria-label={t("Expense Tracker dashboard")}
         className="mr-2 flex w-24 shrink-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 md:hidden"
       >
@@ -66,7 +68,7 @@ export default function TopNav() {
 
       {showHeaderLogo && (
         <Link
-          href="/dashboard"
+          href={superadmin ? superadminRoutes.requests : "/dashboard"}
           className="hidden md:flex items-center gap-2 hover:opacity-80 transition-opacity"
         >
           <AccountLogo
@@ -108,44 +110,48 @@ export default function TopNav() {
           {/* Dropdown */}
           {open && (
             <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-white/10 bg-[#103b35] p-1.5 shadow-xl z-50">
-              <Link
-                href="/dashboard/profile"
-                className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
-                onClick={() => setOpen(false)}
-              >
-                <UserRound className="h-4 w-4 mr-2" aria-hidden="true" />
-                {t("Profile")}
-              </Link>
-              <button
-                className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
-                onClick={() => {
-                  setOpen(false);
-                  router.push("/settings");
-                }}
-              >
-                <Settings className="h-4 w-4 mr-2" />
-                {t("Settings")}
-              </button>
+              {!superadmin && (
+                <>
+                  <Link
+                    href="/dashboard/profile"
+                    className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
+                    onClick={() => setOpen(false)}
+                  >
+                    <UserRound className="h-4 w-4 mr-2" aria-hidden="true" />
+                    {t("Profile")}
+                  </Link>
+                  <button
+                    className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
+                    onClick={() => {
+                      setOpen(false);
+                      router.push("/settings");
+                    }}
+                  >
+                    <Settings className="h-4 w-4 mr-2" />
+                    {t("Settings")}
+                  </button>
 
-              <Link
-                href="/dashboard/password-reset-activity"
-                className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
-                onClick={() => setOpen(false)}
-              >
-                <KeyRound className="mr-2 size-4 shrink-0" aria-hidden="true" />
-                {t("Password reset activity")}
-              </Link>
+                  <Link
+                    href="/dashboard/password-reset-activity"
+                    className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
+                    onClick={() => setOpen(false)}
+                  >
+                    <KeyRound className="mr-2 size-4 shrink-0" aria-hidden="true" />
+                    {t("Password reset activity")}
+                  </Link>
 
-              <button
-                className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
-                onClick={() => setOpen(false)}
-              >
-                <HelpCircle className="h-4 w-4 mr-2" />
-                {t("Help & Support")}
-              </button>
+                  <button
+                    className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
+                    onClick={() => setOpen(false)}
+                  >
+                    <HelpCircle className="h-4 w-4 mr-2" />
+                    {t("Help & Support")}
+                  </button>
 
+                </>
+              )}
               <button
-                onClick={logout}
+                onClick={superadmin ? () => void signOutSuperadmin().finally(logout).catch(() => undefined) : logout}
                 className="flex items-center w-full px-4 py-2 text-sm rounded-lg text-white hover:bg-white/10"
               >
                 <LogOut className="h-4 w-4 mr-2" />
@@ -155,32 +161,36 @@ export default function TopNav() {
           )}
         </div>
 
-        {/* Notifications */}
-        <div className="relative">
-          <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 md:size-10">
-            <Bell className="w-5 h-5 text-white" />
-          </div>
+        {!superadmin && (
+          <>
+            {/* Notifications */}
+            <div className="relative">
+              <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 md:size-10">
+                <Bell className="w-5 h-5 text-white" />
+              </div>
 
-          <div className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#f7bd51] ring-2 ring-[#082c28]">
-            <span className="text-[#082c28] text-[8px] font-bold">
-              1
-            </span>
-          </div>
-        </div>
+              <div className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#f7bd51] ring-2 ring-[#082c28]">
+                <span className="text-[#082c28] text-[8px] font-bold">
+                  1
+                </span>
+              </div>
+            </div>
 
-        {/* Balance visibility toggle */}
-        <button
-          onClick={toggleVisibility}
-          aria-label={isVisible ? t("Hide balances") : t("Show balances")}
-          title={isVisible ? t("Hide balances") : t("Show balances")}
-          className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-amber-300 md:size-10"
-        >
-          {isVisible ? (
-            <Eye size={18} className="md:w-5 md:h-5" />
-          ) : (
-            <EyeOff size={18} className="md:w-5 md:h-5" />
-          )}
-        </button>
+            {/* Balance visibility toggle */}
+            <button
+              onClick={toggleVisibility}
+              aria-label={isVisible ? t("Hide balances") : t("Show balances")}
+              title={isVisible ? t("Hide balances") : t("Show balances")}
+              className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-amber-300 md:size-10"
+            >
+              {isVisible ? (
+                <Eye size={18} className="md:w-5 md:h-5" />
+              ) : (
+                <EyeOff size={18} className="md:w-5 md:h-5" />
+              )}
+            </button>
+          </>
+        )}
       </div>
     </header>
   );
