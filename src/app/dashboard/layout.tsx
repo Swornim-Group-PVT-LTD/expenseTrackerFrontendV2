@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { isSuperadminPath, superadminRoutes } from "@/lib/superadminRoutes";
 import { useAuth } from "@/context/AuthContext";
 import { Geist, Geist_Mono } from "next/font/google";
 import DashboardBreadcrumbs from "./DashboardBreadcrumbs";
@@ -22,17 +23,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-function DashboardContent({ children }: { children: React.ReactNode }) {
+function DashboardContent({ children, superadmin }: { children: React.ReactNode; superadmin: boolean }) {
   const { collapsed } = useSidebar();
 
   return (
     <CurrencyProvider>
       <div
-        className={`bg-[#F0F2F5] dark:bg-gray-900 min-h-screen p-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:p-6 pt-16 md:pt-16 transition-all duration-500 ${
+        className={`bg-[#F0F2F5] ${superadmin ? "" : "dark:bg-gray-900"} min-h-screen p-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] md:p-6 pt-16 md:pt-16 transition-all duration-500 ${
           collapsed ? "md:ml-20" : "md:ml-64"
         }`}
       >
-        <DashboardBreadcrumbs />
+        {!superadmin && <DashboardBreadcrumbs />}
         {children}
       </div>
     </CurrencyProvider>
@@ -47,26 +48,29 @@ export default function RootLayout({
   const { user } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
-  const approvalPath = "/dashboard/admin-approvals";
+  const superadmin = user?.access_role === "sa";
+  const restrictedPage = isSuperadminPath(pathname);
 
   useEffect(() => {
-    if (user?.access_role === "sa" && pathname !== approvalPath) {
-      router.replace(approvalPath);
+    if (superadmin && !restrictedPage) {
+      router.replace(superadminRoutes.requests);
     }
-  }, [pathname, router, user?.access_role]);
+  }, [restrictedPage, router, superadmin]);
 
-  if (pathname === approvalPath) return children;
-  if (user?.access_role === "sa") return null;
+  if (superadmin && !restrictedPage) return null;
+  if (restrictedPage && !superadmin) {
+    return user ? <p role="alert" className="p-6">Superadmin access is required.</p> : null;
+  }
 
   return (
     <SidebarProvider>
       <div
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Topbar />
-        <Sidebar />
+        <Topbar superadmin={superadmin} />
+        <Sidebar superadmin={superadmin} />
         <ToastContainer position="top-right" autoClose={2000} />
-        <DashboardContent>{children}</DashboardContent>
+        <DashboardContent superadmin={superadmin}>{children}</DashboardContent>
       </div>
     </SidebarProvider>
   );

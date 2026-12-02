@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { superadminRoutes } from "@/lib/superadminRoutes";
 import { useSidebar } from "@/context/SidebarContext";
 import {
   Wallet,
@@ -15,6 +16,9 @@ import {
   Plus,
   FileText,
   ReceiptText,
+  ShieldCheck,
+  UsersRound,
+  KeyRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -76,7 +80,13 @@ const dashboardData = [
   },
 ];
 
-export default function Sidebar() {
+const superadminData = [
+  { title: "Admin requests", href: superadminRoutes.requests, icon: <ShieldCheck />, color: "bg-green-600" },
+  { title: "Overall Users", href: superadminRoutes.users, icon: <UsersRound />, color: "bg-blue-600" },
+  { title: "OTP generate list", href: superadminRoutes.otp, icon: <KeyRound />, color: "bg-amber-600" },
+];
+
+export default function Sidebar({ superadmin = false }: { superadmin?: boolean }) {
   const { t } = useTranslation();
   const { collapsed, setCollapsed } = useSidebar();
   const pathname = usePathname();
@@ -100,7 +110,7 @@ export default function Sidebar() {
   }, []);
 
   // Show Invoice only for user_type C
-  const visibleDashboardData = dashboardData.filter(
+  const visibleDashboardData = superadmin ? superadminData : dashboardData.filter(
     (item) => item.title !== "invoice" || userType === "C",
   );
 
@@ -139,7 +149,7 @@ export default function Sidebar() {
           </button>
           {!collapsed && (
             <Link
-              href="/dashboard"
+              href={superadmin ? superadminRoutes.requests : "/dashboard"}
               aria-label={t("Expense Tracker dashboard")}
               className="ml-auto flex min-w-0 items-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
             >
@@ -214,7 +224,7 @@ export default function Sidebar() {
           </div>
         )}
 
-        <button
+        {addCategories.length > 0 && <button
           type="button"
           aria-label={t("Add")}
           aria-expanded={showAddMenu}
@@ -223,7 +233,7 @@ export default function Sidebar() {
           className="absolute -top-10 left-1/2 grid size-14 -translate-x-1/2 cursor-pointer place-items-center rounded-full border-4 border-[#082c28] bg-green-600 text-white shadow-lg focus-visible:outline-2 focus-visible:outline-amber-300"
         >
           <Plus className="size-6" aria-hidden="true" />
-        </button>
+        </button>}
 
         <div className="flex h-20 items-center px-1">
           {otherNavItems.map((item) => {

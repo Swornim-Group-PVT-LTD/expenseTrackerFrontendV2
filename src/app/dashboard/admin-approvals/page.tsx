@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
-import { adminAccessError, approveAdminRequest, listAdminRequests, signOutSuperadmin, type AdminRequest } from "@/app/services/adminAccessService";
-import { useAuth } from "@/context/AuthContext";
+import { adminAccessError, approveAdminRequest, listAdminRequests, type AdminRequest } from "@/app/services/adminAccessService";
 
 const statuses = {
   awaiting_verification: "Awaiting email verification",
@@ -16,7 +15,6 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", tim
 const formatDate = (value: string | null) => value ? dateFormat.format(new Date(value)) : "—";
 
 export default function AdminApprovals() {
-  const { logout } = useAuth();
   const [page, setPage] = useState(1);
   const [refresh, setRefresh] = useState(0);
   const [lastPage, setLastPage] = useState(1);
@@ -55,11 +53,10 @@ export default function AdminApprovals() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#edf3f1] px-4 py-8 text-[#082c28] sm:px-8">
+    <div className="pt-5 text-[#082c28]">
       <section className="mx-auto max-w-6xl">
         <header className="mb-6 flex items-center justify-between gap-3">
           <h1 className="flex items-center gap-3 text-xl font-bold sm:text-2xl"><ShieldCheck className="shrink-0 text-[#056455]" aria-hidden="true" />Admin access requests</h1>
-          <button type="button" className="shrink-0 rounded-lg border border-[#056455] px-3 py-2 text-sm font-semibold" onClick={() => void signOutSuperadmin().finally(logout).catch(() => undefined)}>Sign out</button>
         </header>
         {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -99,6 +96,6 @@ export default function AdminApprovals() {
           </nav>
         )}
       </section>
-    </main>
+    </div>
   );
 }
