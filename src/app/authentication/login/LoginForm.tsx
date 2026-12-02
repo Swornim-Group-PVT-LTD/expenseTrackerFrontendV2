@@ -5,7 +5,7 @@ import { ArrowRight, CircleAlert, Eye, EyeOff, LockKeyhole, Mail, MessageSquare,
 import Link from "next/link";
 import LanguageSelector from "@/app/components/LanguageSelector";
 import { useRouter } from "next/navigation";
-import { AccountDisabledError, loginService } from "@/app/services/loginService";
+import { AccountDisabledError, InvalidCredentialsError, loginService } from "@/app/services/loginService";
 
 import { useAuth } from "@/context/AuthContext";
 
@@ -17,6 +17,12 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
   const [showPassword, setShowPassword] = useState(false);
   const formId = useId();
   const [message, setMessage] = useState("");
+  const [invalidCredentials, setInvalidCredentials] = useState(false);
+  const credentialsHint = role === "sa"
+    ? t("Check the email and password for your Super Admin account.")
+    : role === "a"
+      ? t("Check the email and password for your Admin account.")
+      : t("Check your email and password, then try again.");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const loginInProgress = useRef(false);
   const disabledDialog = useRef<HTMLDialogElement>(null);
@@ -25,6 +31,11 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
 
   const router = useRouter();
 
+  function clearFeedback() {
+    setMessage("");
+    setInvalidCredentials(false);
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -32,14 +43,14 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
 
     loginInProgress.current = true;
     setIsSubmitting(true);
-    setMessage("");
+    clearFeedback();
 
     try {
       const loginType = role === "sa" ? "superadmin" : role === "a" ? "admin" : "main";
       const { access_token: token, user } = await loginService({ email, password, login_type: loginType });
 
       if ((user.access_role ?? null) !== (role ?? null)) {
-        throw new Error(t("Invalid credentials for this sign-in page."));
+        throw new InvalidCredentialsError();
       }
 
       document.cookie = `access_token=${token}; path=/; Secure; SameSite=Strict`;
@@ -50,6 +61,11 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
       setIsSubmitting(false);
       if (error instanceof AccountDisabledError) {
         disabledDialog.current?.showModal();
+        return;
+      }
+
+      if (error instanceof InvalidCredentialsError) {
+        setInvalidCredentials(true);
         return;
       }
 
@@ -93,7 +109,7 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
                   autoComplete="username"
                   className="h-12 w-full rounded-xl border border-slate-300 bg-slate-50 pr-3.5 pl-10 text-base text-[#082c28] transition-colors focus:border-[#056455] focus:ring-2 focus:ring-[#056455]/20 focus:outline-none"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => { setEmail(event.target.value); clearFeedback(); }}
                   required
                 />
               </div>
@@ -112,7 +128,7 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
                   autoComplete="current-password"
                   className="h-12 w-full rounded-xl border border-slate-300 bg-slate-50 pr-12 pl-10 text-base text-[#082c28] transition-colors focus:border-[#056455] focus:ring-2 focus:ring-[#056455]/20 focus:outline-none"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => { setPassword(event.target.value); clearFeedback(); }}
                   required
                 />
                 <button
@@ -126,21 +142,41 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
               </div>
             </div>
 
-            <div className="text-right text-sm">
-              <Link href="/authentication/forgot-password" className="rounded font-semibold text-[#056455] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]">
-                {t("Forgot password?")}
-              </Link>
-            </div>
+            {!invalidCredentials && (
+              <div className="text-right text-sm">
+                <Link href="/authentication/forgot-password" className="rounded font-semibold text-[#056455] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]">
+                  {t("Forgot password?")}
+                </Link>
+              </div>
+            )}
 
-            {message && (
-              <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5">
-                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-red-100 text-red-700" aria-hidden="true">
-                  <CircleAlert className="size-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold leading-5 text-red-900">{t("Unable to sign in")}</p>
-                  <p className="mt-0.5 break-words text-sm leading-5 text-red-800">{message}</p>
+            {(invalidCredentials || message) && (
+              <div className="rounded-xl border border-rose-200 border-l-4 border-l-rose-600 bg-rose-50/80 px-3.5 py-3 sm:px-4">
+                <div role="alert" className="flex items-start gap-3">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-rose-100 text-rose-700" aria-hidden="true">
+                    <CircleAlert className="size-[18px]" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-5 text-rose-950">
+                      {invalidCredentials ? t("Check your sign-in details") : t("Unable to sign in")}
+                    </p>
+                    <p className="mt-1 break-words text-sm leading-5 text-rose-900">
+                      {invalidCredentials ? credentialsHint : message}
+                    </p>
+                  </div>
                 </div>
+                {invalidCredentials && (
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 pl-11 text-sm font-semibold text-[#056455]">
+                    <Link href="/authentication/forgot-password" className="rounded underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
+                      {t("Reset password")}
+                    </Link>
+                    {role && (
+                      <Link href="/authentication/login" className="rounded underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2">
+                        {t("Regular sign-in")}
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
