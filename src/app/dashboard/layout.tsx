@@ -1,6 +1,8 @@
 "use client";
 
-import type { Metadata } from "next";
+import { useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { Geist, Geist_Mono } from "next/font/google";
 import DashboardBreadcrumbs from "./DashboardBreadcrumbs";
 import Sidebar from "../components/sidenav";
@@ -42,6 +44,20 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const approvalPath = "/dashboard/admin-approvals";
+
+  useEffect(() => {
+    if (user?.access_role === "sa" && pathname !== approvalPath) {
+      router.replace(approvalPath);
+    }
+  }, [pathname, router, user?.access_role]);
+
+  if (pathname === approvalPath) return children;
+  if (user?.access_role === "sa") return null;
+
   return (
     <SidebarProvider>
       <div
