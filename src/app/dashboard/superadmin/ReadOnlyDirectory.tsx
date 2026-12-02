@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adminAccessError, listAdminRequests } from "@/app/services/adminAccessService";
+import { adminAccessError, listAdminRequests, listOverallUsers } from "@/app/services/adminAccessService";
 
 const otpStatus = {
   awaiting_verification: "Awaiting verification",
@@ -13,7 +13,7 @@ const otpStatus = {
 const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 const formatDate = (value: string | null) => value ? formatter.format(new Date(value)) : "—";
 
-export default function ReadOnlyDirectory() {
+export default function ReadOnlyDirectory({ deleted = false }: { deleted?: boolean }) {
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [rows, setRows] = useState<{ key: number; cells: (string | number)[] }[] | null>(null);
@@ -25,16 +25,29 @@ export default function ReadOnlyDirectory() {
       setRows(null);
       setError("");
       try {
-        const result = await listAdminRequests(page, controller.signal);
-        if (controller.signal.aborted) return;
-        setRows(result.data.map((request) => ({
-          key: request.user_id,
-          cells: [
-            request.full_name || "—", request.email, otpStatus[request.status],
-            formatDate(request.requested_at), formatDate(request.expires_at), request.attempts,
-          ],
-        })));
-        setLastPage(result.last_page);
+        if (deleted) {
+          const result = await listOverallUsers(page, controller.signal, "deleted");
+          if (controller.signal.aborted) return;
+          setRows(result.data.map((user) => ({
+            key: user.id,
+            cells: [
+              user.full_name || "—", user.email, user.user_type || "—",
+              user.access_role === "a" ? "Admin" : "User", formatDate(user.deleted_at),
+            ],
+          })));
+          setLastPage(result.last_page);
+        } else {
+          const result = await listAdminRequests(page, controller.signal);
+          if (controller.signal.aborted) return;
+          setRows(result.data.map((request) => ({
+            key: request.user_id,
+            cells: [
+              request.full_name || "—", request.email, otpStatus[request.status],
+              formatDate(request.requested_at), formatDate(request.expires_at), request.attempts,
+            ],
+          })));
+          setLastPage(result.last_page);
+        }
       } catch (failure) {
         if (!controller.signal.aborted) setError(adminAccessError(failure, "Could not load this list."));
       }
@@ -42,13 +55,15 @@ export default function ReadOnlyDirectory() {
 
     void load();
     return () => controller.abort();
-  }, [page]);
+  }, [page, deleted]);
 
-  const headings = ["Full name", "Email", "OTP status", "Requested", "Code expiry", "Failed attempts"];
+  const headings = deleted
+    ? ["Full name", "Email", "Account type", "Role", "Deleted at"]
+    : ["Full name", "Email", "OTP status", "Requested", "Code expiry", "Failed attempts"];
 
   return (
     <section className="pt-5 text-[#082c28]">
-      <h1 className="mb-5 text-2xl font-bold">OTP generate list</h1>
+      <h1 className="mb-5 text-2xl font-bold">{deleted ? "Deleted Account log" : "OTP generate list"}</h1>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         {error ? (
           <p role="alert" className="p-5 text-sm text-red-700">{error}</p>
@@ -66,7 +81,7 @@ export default function ReadOnlyDirectory() {
             </tbody>
           </table>
         ) : (
-          <p role="status" className="p-5 text-sm text-slate-600">{rows ? "No records found." : "Loading…"}</p>
+          <p role="status" className="p-5 text-sm text-slate-600">{rows ? (deleted ? "No deleted accounts." : "No records found.") : "Loading…"}</p>
         )}
       </div>
       {lastPage > 1 && (

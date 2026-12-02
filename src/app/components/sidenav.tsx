@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   UsersRound,
   KeyRound,
+  Archive,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -83,6 +84,7 @@ const dashboardData = [
 const superadminData = [
   { title: "Admin requests", href: superadminRoutes.requests, icon: <ShieldCheck />, color: "bg-green-600" },
   { title: "Overall Users", href: superadminRoutes.users, icon: <UsersRound />, color: "bg-blue-600" },
+  { title: "Deleted Account log", href: superadminRoutes.deleted, icon: <Archive />, color: "bg-red-600" },
   { title: "OTP generate list", href: superadminRoutes.otp, icon: <KeyRound />, color: "bg-amber-600" },
 ];
 

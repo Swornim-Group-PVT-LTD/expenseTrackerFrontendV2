@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Trash2 } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   adminAccessError,
   deleteOverallUser,
@@ -30,6 +30,17 @@ export default function OverallUsers() {
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [removal, setRemoval] = useState<OverallUser | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const dialogVisible = edit !== null || removal !== null;
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (dialogVisible && !element.open) element.showModal();
+    if (!dialogVisible && element.open) element.close();
+  }, [dialogVisible]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -38,7 +49,12 @@ export default function OverallUsers() {
     listOverallUsers(page, controller.signal)
       .then((response) => {
         if (!controller.signal.aborted) {
-          setUsers(response.data);
+          if (page > response.last_page) {
+            setPage(response.last_page);
+            return;
+          }
+
+          setUsers(response.data.filter((user) => !user.deleted_at));
           setLastPage(response.last_page);
         }
       })
@@ -46,7 +62,7 @@ export default function OverallUsers() {
         if (!controller.signal.aborted) setError(adminAccessError(failure, "Could not load users."));
       });
     return () => controller.abort();
-  }, [page]);
+  }, [page, refresh]);
 
   function startEdit(user: OverallUser) {
     setError("");
@@ -68,7 +84,13 @@ export default function OverallUsers() {
     setNotice("");
     try {
       const saved = await operation();
-      setUsers((current) => current?.map((user) => user.id === id ? saved : user) ?? null);
+      if (saved.deleted_at) {
+        setUsers((current) => current?.filter((user) => user.id !== id) ?? null);
+        setRemoval(null);
+        setRefresh((current) => current + 1);
+      } else {
+        setUsers((current) => current?.map((user) => user.id === id ? saved : user) ?? null);
+      }
       setEdit((current) => current?.id === id ? null : current);
       setNotice(message);
     } catch (failure) {
@@ -85,39 +107,74 @@ export default function OverallUsers() {
     void mutate(edit.id, () => updateOverallUser(edit.id, edit.details), "User details updated.");
   }
 
+  function closePopup() {
+    setEdit(null);
+    setRemoval(null);
+    setError("");
+  }
+
   return (
     <section className="pt-5 text-[#082c28]">
       <h1 className="mb-5 text-2xl font-bold">Overall Users</h1>
       {notice && <p role="status" className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-900">{notice}</p>}
-      {error && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-      {edit && (
-        <form onSubmit={save} className="mb-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-3 font-bold">Edit user</h2>
-          <fieldset disabled={busy !== null}>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {editFields.map(({ name, label }) => (
-                <label key={name} className="text-sm font-semibold">
-                  {label}
-                  <input
-                    type={name === "email" ? "email" : "text"}
-                    value={edit.details[name] ?? ""}
-                    maxLength={255}
-                    required={name !== "middle_name"}
-                    onChange={(event) => setEdit({ ...edit, details: { ...edit.details, [name]: event.target.value } })}
-                    className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal"
-                  />
-                </label>
-              ))}
-            </div>
+      {error && !dialogVisible && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      <dialog
+        ref={dialog}
+        aria-labelledby="user-action-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          if (busy === null) closePopup();
+        }}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-[#082c28] shadow-2xl backdrop:bg-slate-950/55"
+      >
+        <h2 id="user-action-title" className="mb-3 text-lg font-bold">{removal ? "Delete account?" : "Edit account?"}</h2>
+        {error && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+        {edit && (
+          <form onSubmit={save}>
+            <fieldset disabled={busy !== null}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {editFields.map(({ name, label }) => (
+                  <label key={name} className="text-sm font-semibold">
+                    {label}
+                    <input
+                      type={name === "email" ? "email" : "text"}
+                      value={edit.details[name] ?? ""}
+                      maxLength={255}
+                      required={name !== "middle_name"}
+                      onChange={(event) => setEdit({ ...edit, details: { ...edit.details, [name]: event.target.value } })}
+                      className="mt-1 block w-full rounded-lg border border-slate-300 p-2 font-normal"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="mt-4 flex justify-end gap-2">
+                <button type="button" onClick={closePopup} className={secondary}>Cancel</button>
+                <button type="submit" className="rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50">
+                  {busy === edit.id ? "Saving…" : "Save changes"}
+                </button>
+              </div>
+            </fieldset>
+          </form>
+        )}
+        {removal && (
+          <>
+            <p className="text-sm text-slate-700">
+              Delete <strong>{removal.email}</strong>? The account will be disabled and moved to the Deleted Account log.
+            </p>
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" onClick={() => setEdit(null)} className={secondary}>Cancel</button>
-              <button type="submit" className="rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50">
-                {busy === edit.id ? "Saving…" : "Save changes"}
+              <button type="button" disabled={busy !== null} onClick={closePopup} className={secondary}>Cancel</button>
+              <button
+                type="button"
+                disabled={busy !== null}
+                onClick={() => void mutate(removal.id, () => deleteOverallUser(removal.id), "User deleted.")}
+                className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
+              >
+                {busy === removal.id ? "Deleting…" : "Delete account"}
               </button>
             </div>
-          </fieldset>
-        </form>
-      )}
+          </>
+        )}
+      </dialog>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         {users?.length ? (
           <table className="w-full min-w-[850px] text-left text-sm">
@@ -176,9 +233,9 @@ export default function OverallUsers() {
                             title="Delete user"
                             className={`${iconButton} text-red-700 hover:bg-red-50 focus-visible:outline-red-700`}
                             onClick={() => {
-                              if (window.confirm(`Delete ${user.email}? Their account will be disabled and their records will be retained.`)) {
-                                void mutate(user.id, () => deleteOverallUser(user.id), "User deleted.");
-                              }
+                              setError("");
+                              setNotice("");
+                              setRemoval(user);
                             }}
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
