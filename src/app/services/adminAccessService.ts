@@ -75,9 +75,9 @@ export type OverallUser = {
   created_at: string | null;
 };
 
-export async function listOverallUsers(page: number, signal: AbortSignal) {
+export async function listOverallUsers(page: number, signal: AbortSignal, status: "current" | "deleted" = "current") {
   const { data } = await apiClient.get<{ data: OverallUser[]; last_page: number }>(`${endpoint}/users`, {
-    params: { page }, headers: authHeaders(), signal,
+    params: { page, status }, headers: authHeaders(), signal,
   });
   return data;
 }
