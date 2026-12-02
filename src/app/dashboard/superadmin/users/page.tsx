@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   adminAccessError,
@@ -18,6 +19,7 @@ const editFields: { name: keyof UserDetails; label: string }[] = [
   { name: "email", label: "Email" },
 ];
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const iconButton = "grid size-9 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50";
 const secondary = "rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50";
 
 export default function OverallUsers() {
@@ -157,17 +159,30 @@ export default function OverallUsers() {
                     <td className="px-4 py-3">
                       {manageable && (
                         <div className="flex gap-3">
-                          <button type="button" disabled={busy !== null} onClick={() => startEdit(user)} className="font-semibold text-[#056455] hover:underline disabled:opacity-50">Edit</button>
                           <button
                             type="button"
                             disabled={busy !== null}
-                            className="font-semibold text-red-700 hover:underline disabled:opacity-50"
+                            aria-label={`Edit user ${user.email}`}
+                            title="Edit user"
+                            onClick={() => startEdit(user)}
+                            className={`${iconButton} text-[#056455] hover:bg-teal-50 focus-visible:outline-[#056455]`}
+                          >
+                            <Pencil className="size-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy !== null}
+                            aria-label={`Delete user ${user.email}`}
+                            title="Delete user"
+                            className={`${iconButton} text-red-700 hover:bg-red-50 focus-visible:outline-red-700`}
                             onClick={() => {
                               if (window.confirm(`Delete ${user.email}? Their account will be disabled and their records will be retained.`)) {
                                 void mutate(user.id, () => deleteOverallUser(user.id), "User deleted.");
                               }
                             }}
-                          >Delete</button>
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </button>
                         </div>
                       )}
                     </td>
