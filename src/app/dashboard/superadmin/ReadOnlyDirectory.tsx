@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adminAccessError, listAdminRequests, listOverallUsers } from "@/app/services/adminAccessService";
+import { adminAccessError, listAdminRequests } from "@/app/services/adminAccessService";
 
 const otpStatus = {
   awaiting_verification: "Awaiting verification",
@@ -13,7 +13,7 @@ const otpStatus = {
 const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 const formatDate = (value: string | null) => value ? formatter.format(new Date(value)) : "—";
 
-export default function ReadOnlyDirectory({ type }: { type: "users" | "otp" }) {
+export default function ReadOnlyDirectory() {
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [rows, setRows] = useState<{ key: number; cells: (string | number)[] }[] | null>(null);
@@ -25,34 +25,16 @@ export default function ReadOnlyDirectory({ type }: { type: "users" | "otp" }) {
       setRows(null);
       setError("");
       try {
-        if (type === "users") {
-          const result = await listOverallUsers(page, controller.signal);
-          if (controller.signal.aborted) return;
-          setRows(result.data.map((user) => {
-            const accountType = user.user_type?.toLowerCase();
-            const accountLabel = accountType === "i" ? "Individual" : accountType === "c" ? "Company / Corporate" : user.user_type;
-            return {
-              key: user.id,
-              cells: [
-                user.full_name || "—", user.email, accountLabel || "—",
-                user.access_role === "sa" ? "Super Admin" : user.access_role === "a" ? "Admin" : "User",
-                formatDate(user.created_at),
-              ],
-            };
-          }));
-          setLastPage(result.last_page);
-        } else {
-          const result = await listAdminRequests(page, controller.signal);
-          if (controller.signal.aborted) return;
-          setRows(result.data.map((request) => ({
-            key: request.user_id,
-            cells: [
-              request.full_name || "—", request.email, otpStatus[request.status],
-              formatDate(request.requested_at), formatDate(request.expires_at), request.attempts,
-            ],
-          })));
-          setLastPage(result.last_page);
-        }
+        const result = await listAdminRequests(page, controller.signal);
+        if (controller.signal.aborted) return;
+        setRows(result.data.map((request) => ({
+          key: request.user_id,
+          cells: [
+            request.full_name || "—", request.email, otpStatus[request.status],
+            formatDate(request.requested_at), formatDate(request.expires_at), request.attempts,
+          ],
+        })));
+        setLastPage(result.last_page);
       } catch (failure) {
         if (!controller.signal.aborted) setError(adminAccessError(failure, "Could not load this list."));
       }
@@ -60,15 +42,13 @@ export default function ReadOnlyDirectory({ type }: { type: "users" | "otp" }) {
 
     void load();
     return () => controller.abort();
-  }, [page, type]);
+  }, [page]);
 
-  const headings = type === "users"
-    ? ["Full name", "Email", "Account type", "Role", "Created"]
-    : ["Full name", "Email", "OTP status", "Requested", "Code expiry", "Failed attempts"];
+  const headings = ["Full name", "Email", "OTP status", "Requested", "Code expiry", "Failed attempts"];
 
   return (
     <section className="pt-5 text-[#082c28]">
-      <h1 className="mb-5 text-2xl font-bold">{type === "users" ? "Overall Users" : "OTP generate list"}</h1>
+      <h1 className="mb-5 text-2xl font-bold">OTP generate list</h1>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         {error ? (
           <p role="alert" className="p-5 text-sm text-red-700">{error}</p>

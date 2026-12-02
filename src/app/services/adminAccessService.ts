@@ -28,7 +28,7 @@ export function adminAccessError(error: unknown, fallback: string): string {
     case 403:
       return "Superadmin access is required.";
     case 409:
-      return "This request is no longer eligible for approval.";
+      return "This record has changed and can no longer be updated.";
     case 422:
       return error.response.data?.message ?? fallback;
     case 429:
@@ -64,6 +64,11 @@ export function signOutSuperadmin() {
 export type OverallUser = {
   id: number;
   full_name: string;
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  is_active: boolean;
+  deleted_at: string | null;
   email: string;
   user_type: string | null;
   access_role: "a" | "sa" | null;
@@ -75,4 +80,30 @@ export async function listOverallUsers(page: number, signal: AbortSignal) {
     params: { page }, headers: authHeaders(), signal,
   });
   return data;
+}
+
+export type UserDetails = {
+  first_name: string;
+  middle_name: string | null;
+  last_name: string;
+  email: string;
+};
+
+export async function updateOverallUser(id: number, details: UserDetails) {
+  const { data } = await apiClient.patch<{ data: OverallUser }>(`${endpoint}/users/${id}`, details, {
+    headers: authHeaders(),
+  });
+  return data.data;
+}
+
+export async function setOverallUserStatus(id: number, isActive: boolean) {
+  const { data } = await apiClient.patch<{ data: OverallUser }>(`${endpoint}/users/${id}/status`, { is_active: isActive }, {
+    headers: authHeaders(),
+  });
+  return data.data;
+}
+
+export async function deleteOverallUser(id: number) {
+  const { data } = await apiClient.delete<{ data: OverallUser }>(`${endpoint}/users/${id}`, { headers: authHeaders() });
+  return data.data;
 }
