@@ -1,7 +1,7 @@
 "use client";
 import { useTranslation } from "react-i18next";
 import { useId, useRef, useState } from "react";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, CircleAlert, Eye, EyeOff, LockKeyhole, Mail, MessageSquare, Phone, ShieldAlert, X } from "lucide-react";
 import Link from "next/link";
 import LanguageSelector from "@/app/components/LanguageSelector";
 import { useRouter } from "next/navigation";
@@ -133,9 +133,15 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
             </div>
 
             {message && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
-                {message}
-              </p>
+              <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-red-100 text-red-700" aria-hidden="true">
+                  <CircleAlert className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold leading-5 text-red-900">{t("Unable to sign in")}</p>
+                  <p className="mt-0.5 break-words text-sm leading-5 text-red-800">{message}</p>
+                </div>
+              </div>
             )}
 
             <button
@@ -164,24 +170,48 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
         ref={disabledDialog}
         aria-labelledby={`${formId}-disabled-title`}
         aria-describedby={`${formId}-disabled-description`}
-        className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border border-[#dbe7e3] bg-white p-6 text-[#082c28] shadow-2xl backdrop:bg-slate-950/55"
+        className="fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[26rem] overflow-y-auto rounded-3xl border border-[#dbe7e3] bg-white p-0 text-[#082c28] shadow-[0_24px_80px_rgba(8,44,40,0.28)] backdrop:bg-[#071f1d]/60"
       >
-        <h2 id={`${formId}-disabled-title`} className="text-xl font-bold">{t("Account disabled")}</h2>
-        <p id={`${formId}-disabled-description`} className="mt-3 text-sm leading-relaxed text-slate-700">
-          {t("Your account is disabled. Please contact Head Office at")}{" "}
-          <a href="tel:+9779861198648" className="whitespace-nowrap font-semibold text-[#056455] underline">
-            +977-9861198648
-          </a>{" "}
-          {t("or")}{" "}
-          <a href={`sms:+9779861198648?body=${encodeURIComponent(t("Hello Head Office, I would like to request activation of my Expense Tracker account."))}`} className="font-semibold text-[#056455] underline">
-            {t("request activation")}
-          </a>.
-        </p>
-        <form method="dialog" className="mt-5 flex justify-end">
-          <button type="submit" className="rounded-lg bg-[#056455] px-4 py-2 text-sm font-semibold text-white hover:bg-[#082c28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]">
-            {t("Close")}
-          </button>
-        </form>
+        <div className="relative border-b border-[#e5eeeb] bg-[#f3f8f6] px-5 pt-6 pb-5 sm:px-7">
+          <form method="dialog" className="absolute top-3.5 right-3.5">
+            <button
+              type="submit"
+              aria-label={t("Close dialog")}
+              autoFocus
+              className="grid size-10 cursor-pointer place-items-center rounded-full text-slate-600 transition-colors hover:bg-[#e5eeeb] hover:text-[#082c28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]"
+            >
+              <X className="size-5" aria-hidden="true" />
+            </button>
+          </form>
+          <span aria-hidden="true" className="mb-4 grid size-12 place-items-center rounded-2xl bg-[#fff2d8] text-[#8a520c]">
+            <ShieldAlert className="size-6" />
+          </span>
+          <h2 id={`${formId}-disabled-title`} className="text-2xl font-bold tracking-tight">
+            {t("Account disabled")}
+          </h2>
+          <p id={`${formId}-disabled-description`} className="mt-1.5 max-w-[34ch] text-sm leading-relaxed text-slate-600">
+            {t("Contact Head Office to request access to your Expense Tracker account.")}
+          </p>
+        </div>
+
+        <div className="space-y-2.5 px-5 py-5 sm:px-7">
+          <a
+            href={`sms:+9779861198648?body=${encodeURIComponent(t("Hello Head Office, I would like to request activation of my Expense Tracker account."))}`}
+            className="flex min-h-12 items-center gap-3 rounded-xl bg-[#056455] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#082c28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]"
+          >
+            <MessageSquare className="size-[18px] shrink-0" aria-hidden="true" />
+            <span>{t("Request activation via SMS")}</span>
+            <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href="tel:+9779861198648"
+            className="flex min-h-12 items-center gap-3 rounded-xl border border-[#dbe7e3] px-4 py-3 text-sm font-semibold text-[#056455] transition-colors hover:bg-[#f3f8f6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]"
+          >
+            <Phone className="size-[18px] shrink-0" aria-hidden="true" />
+            <span>{t("Call Head Office")}</span>
+            <span className="ml-auto whitespace-nowrap text-xs tabular-nums sm:text-sm" dir="ltr">+977-9861198648</span>
+          </a>
+        </div>
       </dialog>
     </main>
   );
