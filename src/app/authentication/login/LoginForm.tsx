@@ -1,7 +1,7 @@
 "use client";
 import { useTranslation } from "react-i18next";
 import { useId, useRef, useState } from "react";
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, MessageSquare, Phone, ShieldAlert, X } from "lucide-react";
+import { ArrowRight, CircleAlert, Eye, EyeOff, LockKeyhole, Mail, MessageSquare, Phone, ShieldAlert, X } from "lucide-react";
 import Link from "next/link";
 import LanguageSelector from "@/app/components/LanguageSelector";
 import { useRouter } from "next/navigation";
@@ -133,9 +133,15 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
             </div>
 
             {message && (
-              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
-                {message}
-              </p>
+              <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-red-100 text-red-700" aria-hidden="true">
+                  <CircleAlert className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold leading-5 text-red-900">{t("Unable to sign in")}</p>
+                  <p className="mt-0.5 break-words text-sm leading-5 text-red-800">{message}</p>
+                </div>
+              </div>
             )}
 
             <button
