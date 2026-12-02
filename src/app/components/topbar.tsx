@@ -31,7 +31,7 @@ export default function TopNav({ superadmin = false }: { superadmin?: boolean })
   const { isVisible, toggleVisibility } = useBalanceVisibility();
   const { user, logout } = useAuth();
   const accountType = user?.user_type?.trim().toLowerCase();
-  const showHeaderLogo = Boolean(user) && accountType !== "i" && accountType !== "individual";
+  const showHeaderLogo = !superadmin && Boolean(user) && accountType !== "i" && accountType !== "individual";
 
   const [open, setOpen] = useState(false);
 
