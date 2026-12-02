@@ -79,6 +79,12 @@ export default function TopNav({ superadmin = false }: { superadmin?: boolean })
         </Link>
       )}
 
+      {superadmin && (
+        <span className="ml-2 shrink-0 text-sm font-bold text-white md:ml-4 md:text-base">
+          {t("Super Admin")}
+        </span>
+      )}
+
       <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-3">
         <div ref={dropdownRef} className="relative min-w-0">
           <button
