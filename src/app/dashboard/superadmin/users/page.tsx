@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Search, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   adminAccessError,
@@ -8,7 +8,9 @@ import {
   listOverallUsers,
   setOverallUserStatus,
   updateOverallUser,
+  type AccountGroup,
   type OverallUser,
+  type UserFilters,
   type UserDetails,
 } from "@/app/services/adminAccessService";
 
@@ -22,7 +24,31 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", tim
 const iconButton = "grid size-9 place-items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50";
 const secondary = "rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50";
 
+const accountTabs: { value: AccountGroup; label: string }[] = [
+  { value: "all", label: "All Users" },
+  { value: "individual", label: "Individual" },
+  { value: "corporate", label: "Corporate" },
+  { value: "admin", label: "Admin" },
+  { value: "superadmin", label: "Super Admin" },
+];
+const filterInput = "mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal focus:border-[#056455] focus:outline-2 focus:outline-[#056455]/20";
+
+function toApiDate(value: string, endOfMinute = false) {
+  if (!value) return undefined;
+
+  const date = new Date(value);
+  if (endOfMinute) date.setSeconds(59);
+
+  return `${date.toISOString().slice(0, 19)}+00:00`;
+}
+
 export default function OverallUsers() {
+  const [group, setGroup] = useState<AccountGroup>("all");
+  const [search, setSearch] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [filters, setFilters] = useState<UserFilters>({});
+  const [filterError, setFilterError] = useState("");
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [users, setUsers] = useState<OverallUser[] | null>(null);
@@ -46,7 +72,10 @@ export default function OverallUsers() {
     const controller = new AbortController();
     setUsers(null);
     setError("");
-    listOverallUsers(page, controller.signal)
+    listOverallUsers(page, controller.signal, "current", {
+      ...filters,
+      account_group: group === "all" ? undefined : group,
+    })
       .then((response) => {
         if (!controller.signal.aborted) {
           if (page > response.last_page) {
@@ -62,7 +91,34 @@ export default function OverallUsers() {
         if (!controller.signal.aborted) setError(adminAccessError(failure, "Could not load users."));
       });
     return () => controller.abort();
-  }, [page, refresh]);
+  }, [page, refresh, group, filters]);
+
+  function applyFilters(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (from && to && new Date(from) > new Date(to)) {
+      setFilterError("Created to must be at or after Created from.");
+      return;
+    }
+
+    setFilterError("");
+    setNotice("");
+    setPage(1);
+    setFilters({
+      search: search.trim() || undefined,
+      created_from: toApiDate(from),
+      created_to: toApiDate(to, true),
+    });
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setFrom("");
+    setTo("");
+    setFilterError("");
+    setNotice("");
+    setPage(1);
+    setFilters({});
+  }
 
   function startEdit(user: OverallUser) {
     setError("");
@@ -116,6 +172,50 @@ export default function OverallUsers() {
   return (
     <section className="pt-5 text-[#082c28]">
       <h1 className="mb-5 text-2xl font-bold">Overall Users</h1>
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div role="group" aria-label="Filter by account group" className="flex flex-wrap gap-1 border-b border-slate-200 px-3 py-2">
+          {accountTabs.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              aria-pressed={group === tab.value}
+              disabled={busy !== null}
+              onClick={() => {
+                setGroup(tab.value);
+                setPage(1);
+                setNotice("");
+              }}
+              className={`rounded-lg px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#056455] disabled:opacity-50 ${group === tab.value ? "bg-[#082c28] text-white" : "text-slate-700 hover:bg-slate-100"}`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <form onSubmit={applyFilters} className="p-4">
+          <fieldset disabled={busy !== null} className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(14rem,2fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_auto]">
+            <label className="text-sm font-semibold">
+              Search users
+              <input type="search" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or email" className={filterInput} />
+            </label>
+            <label className="text-sm font-semibold">
+              Created from
+              <input type="datetime-local" value={from} onChange={(event) => setFrom(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
+            </label>
+            <label className="text-sm font-semibold">
+              Created to
+              <input type="datetime-local" value={to} onChange={(event) => setTo(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
+            </label>
+            <div className="flex items-center gap-2">
+              <button type="submit" className="flex min-h-10 items-center gap-2 rounded-lg bg-[#056455] px-3 text-sm font-semibold text-white hover:bg-[#082c28] disabled:opacity-50">
+                <Search className="size-4" aria-hidden="true" /> Search
+              </button>
+              <button type="button" onClick={clearFilters} className={secondary}>Clear</button>
+            </div>
+          </fieldset>
+          <p id="user-filter-timezone" className="mt-2 text-xs text-slate-600">Dates and times use your device’s time zone.</p>
+          {filterError && <p role="alert" className="mt-2 text-sm text-red-700">{filterError}</p>}
+        </form>
+      </div>
       {notice && <p role="status" className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-900">{notice}</p>}
       {error && !dialogVisible && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <dialog

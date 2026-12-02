@@ -75,9 +75,23 @@ export type OverallUser = {
   created_at: string | null;
 };
 
-export async function listOverallUsers(page: number, signal: AbortSignal, status: "current" | "deleted" = "current") {
+export type AccountGroup = "all" | "individual" | "corporate" | "admin" | "superadmin";
+
+export type UserFilters = {
+  account_group?: AccountGroup;
+  search?: string;
+  created_from?: string;
+  created_to?: string;
+};
+
+export async function listOverallUsers(
+  page: number,
+  signal: AbortSignal,
+  status: "current" | "deleted" = "current",
+  filters: UserFilters = {},
+) {
   const { data } = await apiClient.get<{ data: OverallUser[]; last_page: number }>(`${endpoint}/users`, {
-    params: { page, status }, headers: authHeaders(), signal,
+    params: { page, status, ...filters }, headers: authHeaders(), signal,
   });
   return data;
 }
