@@ -1,6 +1,7 @@
 export interface LoginPayload {
   email: string;
   password: string;
+  login_type: "main" | "admin" | "superadmin";
 }
 
 export interface LoginUser {
