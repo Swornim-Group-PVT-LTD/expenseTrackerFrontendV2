@@ -18,9 +18,19 @@ export function clearSession() {
 }
 
 export function endSession() {
+  let loginPage = "/authentication/login";
+
+  try {
+    const role = JSON.parse(localStorage.getItem("user") ?? "null")?.access_role;
+    if (role === "sa") loginPage = "/superadmin";
+    if (role === "a") loginPage = "/admin";
+  } catch {
+    // Use the regular sign-in page when stored account details are malformed.
+  }
+
   clearSession();
   if (/^\/dashboard(?:\/|$)/.test(window.location.pathname)) {
-    window.location.replace("/authentication/login");
+    window.location.replace(loginPage);
   }
 }
 

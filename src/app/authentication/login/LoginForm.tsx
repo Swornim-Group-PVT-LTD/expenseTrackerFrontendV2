@@ -34,10 +34,11 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
     setMessage("");
 
     try {
-      const { access_token: token, user } = await loginService({ email, password });
+      const loginType = role === "sa" ? "superadmin" : role === "a" ? "admin" : "main";
+      const { access_token: token, user } = await loginService({ email, password, login_type: loginType });
 
-      if (role && user.access_role !== role) {
-        throw new Error(role === "sa" ? t("This account is not a superadmin.") : t("This account does not have admin access."));
+      if ((user.access_role ?? null) !== (role ?? null)) {
+        throw new Error(t("Invalid credentials for this sign-in page."));
       }
 
       document.cookie = `access_token=${token}; path=/; Secure; SameSite=Strict`;
