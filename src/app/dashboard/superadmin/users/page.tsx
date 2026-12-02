@@ -33,6 +33,19 @@ const accountTabs: { value: AccountGroup; label: string }[] = [
 ];
 const filterInput = "mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal focus:border-[#056455] focus:outline-2 focus:outline-[#056455]/20";
 
+function getAccountGroup(user: OverallUser): AccountGroup | null {
+  if (user.access_role === "a") return "admin";
+  if (user.access_role === "sa") return "superadmin";
+
+  const type = user.user_type?.trim().toLowerCase();
+  if (type === "i" || type === "individual") return "individual";
+  if (type === "c" || type === "company" || type === "corporate" || type === "company/corporate") {
+    return "corporate";
+  }
+
+  return null;
+}
+
 function toApiDate(value: string, endOfMinute = false) {
   if (!value) return undefined;
 
@@ -51,6 +64,7 @@ export default function OverallUsers() {
   const [filterError, setFilterError] = useState("");
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
+  const [tabFilterMismatch, setTabFilterMismatch] = useState(false);
   const [users, setUsers] = useState<OverallUser[] | null>(null);
   const [edit, setEdit] = useState<{ id: number; details: UserDetails } | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
@@ -71,6 +85,7 @@ export default function OverallUsers() {
   useEffect(() => {
     const controller = new AbortController();
     setUsers(null);
+    setTabFilterMismatch(false);
     setError("");
     listOverallUsers(page, controller.signal, "current", {
       ...filters,
@@ -83,7 +98,10 @@ export default function OverallUsers() {
             return;
           }
 
-          setUsers(response.data.filter((user) => !user.deleted_at));
+          const current = response.data.filter((user) => !user.deleted_at);
+          const matching = group === "all" ? current : current.filter((user) => getAccountGroup(user) === group);
+          setTabFilterMismatch(matching.length !== current.length);
+          setUsers(matching);
           setLastPage(response.last_page);
         }
       })
@@ -181,6 +199,9 @@ export default function OverallUsers() {
               aria-pressed={group === tab.value}
               disabled={busy !== null}
               onClick={() => {
+                if (tab.value === group) return;
+                setUsers(null);
+                setTabFilterMismatch(false);
                 setGroup(tab.value);
                 setPage(1);
                 setNotice("");
@@ -216,6 +237,11 @@ export default function OverallUsers() {
           {filterError && <p role="alert" className="mt-2 text-sm text-red-700">{filterError}</p>}
         </form>
       </div>
+      {tabFilterMismatch && (
+        <p role="status" className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          The server returned accounts outside this tab. Matching accounts may be split across multiple pages.
+        </p>
+      )}
       {notice && <p role="status" className="mb-3 rounded-lg bg-green-50 p-3 text-sm text-green-900">{notice}</p>}
       {error && !dialogVisible && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       <dialog
