@@ -5,7 +5,7 @@ import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
 import LanguageSelector from "@/app/components/LanguageSelector";
 import { useRouter } from "next/navigation";
-import { loginService } from "@/app/services/loginService";
+import { AccountDisabledError, loginService } from "@/app/services/loginService";
 
 import { useAuth } from "@/context/AuthContext";
 
@@ -19,6 +19,7 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const loginInProgress = useRef(false);
+  const disabledDialog = useRef<HTMLDialogElement>(null);
 
   const { login } = useAuth();
 
@@ -47,6 +48,11 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
     } catch (error) {
       loginInProgress.current = false;
       setIsSubmitting(false);
+      if (error instanceof AccountDisabledError) {
+        disabledDialog.current?.showModal();
+        return;
+      }
+
       setMessage(error instanceof Error ? error.message : t("Login failed"));
     }
   };
@@ -154,6 +160,29 @@ const LoginForm = ({ role }: { role?: "a" | "sa" }) => {
           </p>
         </div>
       </section>
+      <dialog
+        ref={disabledDialog}
+        aria-labelledby={`${formId}-disabled-title`}
+        aria-describedby={`${formId}-disabled-description`}
+        className="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-sm rounded-2xl border border-[#dbe7e3] bg-white p-6 text-[#082c28] shadow-2xl backdrop:bg-slate-950/55"
+      >
+        <h2 id={`${formId}-disabled-title`} className="text-xl font-bold">{t("Account disabled")}</h2>
+        <p id={`${formId}-disabled-description`} className="mt-3 text-sm leading-relaxed text-slate-700">
+          {t("Your account is disabled. Please contact Head Office at")}{" "}
+          <a href="tel:+9779861198648" className="whitespace-nowrap font-semibold text-[#056455] underline">
+            +977-9861198648
+          </a>{" "}
+          {t("or")}{" "}
+          <a href={`sms:+9779861198648?body=${encodeURIComponent(t("Hello Head Office, I would like to request activation of my Expense Tracker account."))}`} className="font-semibold text-[#056455] underline">
+            {t("request activation")}
+          </a>.
+        </p>
+        <form method="dialog" className="mt-5 flex justify-end">
+          <button type="submit" className="rounded-lg bg-[#056455] px-4 py-2 text-sm font-semibold text-white hover:bg-[#082c28] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#056455]">
+            {t("Close")}
+          </button>
+        </form>
+      </dialog>
     </main>
   );
 };
