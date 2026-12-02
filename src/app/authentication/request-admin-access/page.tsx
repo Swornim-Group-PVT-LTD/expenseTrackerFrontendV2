@@ -79,7 +79,41 @@ export default function RequestAdminAccess() {
                     <p className="break-words text-sm text-slate-600">If {email} is eligible, a six-digit code will arrive by email.</p>
                     <label className="block text-sm font-semibold text-[#082c28]">
                       Six-digit code
-                      <input name="otp" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus value={otp} onChange={(event) => setOtp(event.target.value.replace(/[^0-9]/g, ""))} className={`${inputClass} font-mono tracking-[0.35em]`} />
+                      <span className="group relative mt-2 block">
+                        <span aria-hidden="true" className="grid grid-cols-6 gap-1.5 sm:gap-2">
+                          {Array.from({ length: 6 }, (_, index) => (
+                            <span
+                              key={index}
+                              className={`grid h-12 min-w-0 place-items-center rounded-xl border bg-slate-50 font-mono text-xl font-semibold text-[#082c28] ${index === Math.min(otp.length, 5) ? "border-slate-300 group-focus-within:border-[#056455] group-focus-within:ring-2 group-focus-within:ring-[#056455]/20" : "border-slate-300"}`}
+                            >
+                              {otp[index] ?? ""}
+                            </span>
+                          ))}
+                        </span>
+                        <input
+                          name="otp"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          pattern="[0-9]{6}"
+                          required
+                          autoFocus
+                          value={otp}
+                          onChange={(event) => setOtp(event.target.value.replace(/[^0-9]/g, "").slice(0, 6))}
+                          onPaste={(event) => {
+                            event.preventDefault();
+                            const digits = event.clipboardData.getData("text").replace(/[^0-9]/g, "");
+                            if (!digits) return;
+
+                            const { selectionStart, selectionEnd } = event.currentTarget;
+                            const value = digits.length >= 6
+                              ? digits
+                              : otp.slice(0, selectionStart ?? otp.length) + digits + otp.slice(selectionEnd ?? otp.length);
+                            setOtp(value.slice(0, 6));
+                          }}
+                          className="absolute inset-0 h-full w-full cursor-text opacity-0"
+                        />
+                      </span>
                     </label>
                   </>
                 )}
