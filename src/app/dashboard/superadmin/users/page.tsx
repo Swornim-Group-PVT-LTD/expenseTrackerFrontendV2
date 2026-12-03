@@ -372,14 +372,17 @@ export default function OverallUsers() {
                               disabled={busy !== null}
                               aria-label={`Revoke admin access for ${user.email}`}
                               title="Revoke admin access"
-                              className={`${iconButton} text-amber-800 hover:bg-amber-50 focus-visible:outline-amber-700`}
+                              className={group === "admin"
+                                ? "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-200 px-2.5 text-xs font-semibold text-amber-900 hover:bg-amber-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 disabled:opacity-50"
+                                : `${iconButton} text-amber-800 hover:bg-amber-50 focus-visible:outline-amber-700`}
                               onClick={() => {
                                 setError("");
                                 setNotice("");
                                 setConfirmation({ kind: "revoke", user });
                               }}
                             >
-                              <ShieldMinus className="size-4" aria-hidden="true" />
+                              <ShieldMinus className="size-4 shrink-0" aria-hidden="true" />
+                              {group === "admin" && "Revoke admin access"}
                             </button>
                           )}
                           <button
@@ -405,7 +408,13 @@ export default function OverallUsers() {
             </tbody>
           </table>
         ) : !error && (
-          <p role="status" className="p-5 text-sm text-slate-600">{users ? "No users found." : "Loading users…"}</p>
+          <p role="status" className="p-5 text-sm text-slate-600">
+            {users
+              ? group === "admin"
+                ? "No admin accounts match this view. Revoke admin access appears beside each listed admin."
+                : "No users found."
+              : "Loading users…"}
+          </p>
         )}
       </div>
       {lastPage > 1 && (
