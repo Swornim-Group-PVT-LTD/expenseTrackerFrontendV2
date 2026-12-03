@@ -121,3 +121,10 @@ export async function deleteOverallUser(id: number) {
   const { data } = await apiClient.delete<{ data: OverallUser }>(`${endpoint}/users/${id}`, { headers: authHeaders() });
   return data.data;
 }
+
+export async function revokeOverallUserAdminRole(id: number) {
+  const { data } = await apiClient.delete<{ data: OverallUser }>(
+    `${endpoint}/users/${id}/admin-role`, { headers: authHeaders() },
+  );
+  return data.data;
+}
