@@ -1,11 +1,12 @@
 "use client";
 
-import { Pencil, Search, Trash2 } from "lucide-react";
+import { Pencil, Search, ShieldMinus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   adminAccessError,
   deleteOverallUser,
   listOverallUsers,
+  revokeOverallUserAdminRole,
   setOverallUserStatus,
   updateOverallUser,
   type AccountGroup,
@@ -70,10 +71,10 @@ export default function OverallUsers() {
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [removal, setRemoval] = useState<OverallUser | null>(null);
+  const [confirmation, setConfirmation] = useState<{ kind: "delete" | "revoke"; user: OverallUser } | null>(null);
   const [refresh, setRefresh] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
-  const dialogVisible = edit !== null || removal !== null;
+  const dialogVisible = edit !== null || confirmation !== null;
 
   useEffect(() => {
     const element = dialog.current;
@@ -158,13 +159,13 @@ export default function OverallUsers() {
     setNotice("");
     try {
       const saved = await operation();
-      if (saved.deleted_at) {
+      if (saved.deleted_at || (group !== "all" && getAccountGroup(saved) !== group)) {
         setUsers((current) => current?.filter((user) => user.id !== id) ?? null);
-        setRemoval(null);
         setRefresh((current) => current + 1);
       } else {
         setUsers((current) => current?.map((user) => user.id === id ? saved : user) ?? null);
       }
+      setConfirmation(null);
       setEdit((current) => current?.id === id ? null : current);
       setNotice(message);
     } catch (failure) {
@@ -183,7 +184,7 @@ export default function OverallUsers() {
 
   function closePopup() {
     setEdit(null);
-    setRemoval(null);
+    setConfirmation(null);
     setError("");
   }
 
@@ -253,7 +254,7 @@ export default function OverallUsers() {
         }}
         className="fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 text-[#082c28] shadow-2xl backdrop:bg-slate-950/55"
       >
-        <h2 id="user-action-title" className="mb-3 text-lg font-bold">{removal ? "Delete account?" : "Edit account?"}</h2>
+        <h2 id="user-action-title" className="mb-3 text-lg font-bold">{confirmation?.kind === "delete" ? "Delete account?" : confirmation?.kind === "revoke" ? "Revoke admin access?" : "Edit account?"}</h2>
         {error && <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {edit && (
           <form onSubmit={save}>
@@ -282,20 +283,33 @@ export default function OverallUsers() {
             </fieldset>
           </form>
         )}
-        {removal && (
+        {confirmation && (
           <>
             <p className="text-sm text-slate-700">
-              Delete <strong>{removal.email}</strong>? The account will be disabled and moved to the Deleted Account log.
+              {confirmation.kind === "delete" ? (
+                <>Delete <strong>{confirmation.user.email}</strong>? The account will be disabled and moved to the Deleted Account log.</>
+              ) : (
+                <>Revoke admin access for <strong>{confirmation.user.email}</strong>? Their current sessions will end. They’ll use regular sign-in with the same password.</>
+              )}
             </p>
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" disabled={busy !== null} onClick={closePopup} className={secondary}>Cancel</button>
               <button
                 type="button"
                 disabled={busy !== null}
-                onClick={() => void mutate(removal.id, () => deleteOverallUser(removal.id), "User deleted.")}
+                onClick={() => {
+                  const { kind, user } = confirmation;
+                  void mutate(
+                    user.id,
+                    () => kind === "delete" ? deleteOverallUser(user.id) : revokeOverallUserAdminRole(user.id),
+                    kind === "delete" ? "User deleted." : "Admin access revoked.",
+                  );
+                }}
                 className="rounded-lg bg-red-700 px-3 py-2 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
               >
-                {busy === removal.id ? "Deleting…" : "Delete account"}
+                {confirmation.kind === "delete"
+                  ? busy !== null ? "Deleting…" : "Delete account"
+                  : busy !== null ? "Revoking…" : "Revoke admin access"}
               </button>
             </div>
           </>
@@ -352,6 +366,22 @@ export default function OverallUsers() {
                           >
                             <Pencil className="size-4" aria-hidden="true" />
                           </button>
+                          {user.access_role === "a" && (
+                            <button
+                              type="button"
+                              disabled={busy !== null}
+                              aria-label={`Revoke admin access for ${user.email}`}
+                              title="Revoke admin access"
+                              className={`${iconButton} text-amber-800 hover:bg-amber-50 focus-visible:outline-amber-700`}
+                              onClick={() => {
+                                setError("");
+                                setNotice("");
+                                setConfirmation({ kind: "revoke", user });
+                              }}
+                            >
+                              <ShieldMinus className="size-4" aria-hidden="true" />
+                            </button>
+                          )}
                           <button
                             type="button"
                             disabled={busy !== null}
@@ -361,7 +391,7 @@ export default function OverallUsers() {
                             onClick={() => {
                               setError("");
                               setNotice("");
-                              setRemoval(user);
+                              setConfirmation({ kind: "delete", user });
                             }}
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
