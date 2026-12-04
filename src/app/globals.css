@@ -76,7 +76,7 @@ html:lang(ne) body {
 .dashboard-toasts.Toastify__toast-container {
   --toastify-toast-width: 360px;
   --toastify-toast-offset: 16px;
-  --toastify-toast-bottom: calc(32px + env(safe-area-inset-bottom));
+  --toastify-toast-top: calc(76px + env(safe-area-inset-top));
   --toastify-icon-color-success: #12664f;
   --toastify-icon-color-error: #ad2940;
   --toastify-icon-color-warning: #865507;
@@ -138,9 +138,9 @@ html:lang(ne) body {
 }
 
 @media (width < 48rem) {
-  .dashboard-toasts.Toastify__toast-container--bottom-right {
+  .dashboard-toasts.Toastify__toast-container--top-right {
     right: max(12px, env(safe-area-inset-right));
-    bottom: calc(128px + env(safe-area-inset-bottom));
+    top: var(--toastify-toast-top);
     left: auto;
     width: min(var(--toastify-toast-width), calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
   }

@@ -71,7 +71,7 @@ export default function RootLayout({
         <Sidebar superadmin={superadmin} />
         <ToastContainer
           className="dashboard-toasts"
-          position="bottom-right"
+          position="top-right"
           autoClose={4000}
           hideProgressBar
         />
