@@ -138,8 +138,8 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
             <div className="@container space-y-4 p-5 sm:p-6">
                     {feedback && (
                         <p role={feedback.kind === "error" ? "alert" : "status"} className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${feedback.kind === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-teal-200 bg-teal-50 text-teal-900"}`}>
-                            {feedback.kind === "edit" && <Pencil className="size-4 shrink-0" aria-hidden="true" />}
-                            {feedback.kind === "delete" && <Trash2 className="size-4 shrink-0" aria-hidden="true" />}
+                            {feedback.kind === "edit" && <Pencil className="size-4 shrink-0 text-blue-700" aria-hidden="true" />}
+                            {feedback.kind === "delete" && <Trash2 className="size-4 shrink-0 text-red-700" aria-hidden="true" />}
                             {feedback.message}
                         </p>
                     )}

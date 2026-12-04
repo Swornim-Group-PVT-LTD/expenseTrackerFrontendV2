@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 
 export const actionToast = {
   edited: (message: string) =>
-    toast.success(message, { icon: <Pencil aria-hidden="true" /> }),
+    toast.success(message, { icon: <Pencil className="text-blue-700" aria-hidden="true" /> }),
   deleted: (message: string) =>
-    toast.success(message, { icon: <Trash2 aria-hidden="true" /> }),
+    toast.success(message, { icon: <Trash2 className="text-red-700" aria-hidden="true" /> }),
 };
