@@ -72,3 +72,76 @@ body {
 html:lang(ne) body {
   font-family: Arial, var(--font-nepali), sans-serif;
 }
+
+.dashboard-toasts.Toastify__toast-container {
+  --toastify-toast-width: 360px;
+  --toastify-toast-offset: 16px;
+  --toastify-toast-bottom: calc(32px + env(safe-area-inset-bottom));
+  --toastify-icon-color-success: #12664f;
+  --toastify-icon-color-error: #ad2940;
+  --toastify-icon-color-warning: #865507;
+  --toastify-icon-color-info: #215c87;
+}
+
+.dashboard-toasts .Toastify__toast {
+  min-height: 62px;
+  padding: 12px 40px 12px 12px;
+  border: 1px solid #d3e4dc;
+  border-radius: 16px;
+  background: #fff;
+  color: #12332d;
+  box-shadow: 0 12px 32px rgb(8 44 40 / 14%);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-toasts .Toastify__toast-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  margin-inline-end: 10px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--toast-icon-background, #edf3f2);
+}
+
+.dashboard-toasts .Toastify__toast-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.dashboard-toasts .Toastify__toast--success { --toast-icon-background: #dff2e9; }
+.dashboard-toasts .Toastify__toast--error { --toast-icon-background: #fce8eb; }
+.dashboard-toasts .Toastify__toast--warning { --toast-icon-background: #fdf0d4; }
+.dashboard-toasts .Toastify__toast--info { --toast-icon-background: #e7f1f9; }
+
+.dashboard-toasts .Toastify__close-button {
+  top: 6px;
+  right: 6px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 8px;
+  color: #526f66;
+  opacity: 1;
+}
+
+.dashboard-toasts .Toastify__close-button:hover {
+  background: #edf3f2;
+}
+
+.dashboard-toasts .Toastify__close-button:focus-visible {
+  outline: 2px solid #056455;
+}
+
+@media (width < 48rem) {
+  .dashboard-toasts.Toastify__toast-container--bottom-right {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(128px + env(safe-area-inset-bottom));
+    left: auto;
+    width: min(var(--toastify-toast-width), calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+}
