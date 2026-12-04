@@ -3,6 +3,7 @@
 // components/savingCatalogueTable.tsx
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import React, { useState, useEffect } from "react";
@@ -45,7 +46,7 @@ export default function SavingCatalogueTable({ refreshTrigger }: { refreshTrigge
   const handleDelete = async (id: number) => {
     try {
       await deleteSavingCategoryService(id);
-      toast.success(t("Saving category deleted successfully"));
+      actionToast.deleted(t("Saving category deleted successfully"));
       fetchData();
     } catch (error) {
       toast.error(t("Failed to delete saving category"));
@@ -77,7 +78,7 @@ export default function SavingCatalogueTable({ refreshTrigger }: { refreshTrigge
       });
 
       fetchData(); // Refresh data after update
-      toast.success(t("Saving category updated successfully"));
+      actionToast.edited(t("Saving category updated successfully"));
 
       cancelEdit();
     } catch (err) {

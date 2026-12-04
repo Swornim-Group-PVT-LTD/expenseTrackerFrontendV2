@@ -3,7 +3,7 @@
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import React, { useState, useEffect } from "react";
-import { ListChecks } from "lucide-react";
+import { ListChecks, Pencil, Trash2 } from "lucide-react";
 import ThresholdDialog from "./ThresholdDialog";
 import { getThresholdsService, deleteThresholdService, updateThresholdService } from "@/app/services/thresholdService";
 import { ThresholdResponse } from "@/app/types/thresholdType";
@@ -19,7 +19,7 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
   const { t } = useTranslation();
     const [thresholds, setThresholds] = useState<ThresholdResponse[]>([]);
     const [loading, setLoading] = useState(false);
-    const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
+    const [feedback, setFeedback] = useState<{ message: string; kind: "error" | "edit" | "delete" } | null>(null);
     const [editingSn, setEditingSn] = useState<string | null>(null);
     const [editForm, setEditForm] = useState({
         expense_threshold_amount: 0,
@@ -33,7 +33,7 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
             const data = await getThresholdsService();
             setThresholds(data);
         } catch (error: any) {
-            setFeedback({ message: error.message || t("Failed to fetch thresholds"), error: true });
+            setFeedback({ message: error.message || t("Failed to fetch thresholds"), kind: "error" });
         } finally {
             setLoading(false);
         }
@@ -80,13 +80,13 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
                 );
 
                 if (otherEnabledThreshold) {
-                    setFeedback({ message: t("Disable the existing {{period}} threshold first.", { period: t(editForm.frequency) }), error: true });
+                    setFeedback({ message: t("Disable the existing {{period}} threshold first.", { period: t(editForm.frequency) }), kind: "error" });
                     return;
                 }
             }
 
             await updateThresholdService(sn, editForm);
-            setFeedback({ message: t("Threshold updated successfully"), error: false });
+            setFeedback({ message: t("Threshold updated successfully"), kind: "edit" });
             setThresholds((prev) =>
                 prev.map((item) =>
                     item.sn === sn
@@ -102,7 +102,7 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
             cancelEdit();
             onSuccess && onSuccess(); // Trigger parent refresh
         } catch (error: any) {
-            setFeedback({ message: error.message || t("Failed to update threshold"), error: true });
+            setFeedback({ message: error.message || t("Failed to update threshold"), kind: "error" });
         }
     };
 
@@ -110,11 +110,11 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
 
         try {
             await deleteThresholdService(sn);
-            setFeedback({ message: t("Threshold deleted successfully"), error: false });
+            setFeedback({ message: t("Threshold deleted successfully"), kind: "delete" });
             fetchThresholds(); // Refresh the list
             onSuccess && onSuccess(); // Trigger parent refresh
         } catch (error: any) {
-            setFeedback({ message: error.message || t("Failed to delete threshold"), error: true });
+            setFeedback({ message: error.message || t("Failed to delete threshold"), kind: "error" });
         }
     };
 
@@ -137,7 +137,9 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
         <ThresholdDialog title={t("View Expense Thresholds")} icon={ListChecks} onClose={close} wide>
             <div className="@container space-y-4 p-5 sm:p-6">
                     {feedback && (
-                        <p role={feedback.error ? "alert" : "status"} className={`rounded-xl border p-3 text-sm ${feedback.error ? "border-red-200 bg-red-50 text-red-800" : "border-teal-200 bg-teal-50 text-teal-900"}`}>
+                        <p role={feedback.kind === "error" ? "alert" : "status"} className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${feedback.kind === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-teal-200 bg-teal-50 text-teal-900"}`}>
+                            {feedback.kind === "edit" && <Pencil className="size-4 shrink-0" aria-hidden="true" />}
+                            {feedback.kind === "delete" && <Trash2 className="size-4 shrink-0" aria-hidden="true" />}
                             {feedback.message}
                         </p>
                     )}
@@ -219,7 +221,7 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
                                                                             t => t.sn !== threshold.sn && t.isEnable === true && t.frequency === editForm.frequency
                                                                         );
                                                                         if (otherEnabled) {
-                                                                            setFeedback({ message: t("Disable the existing {{period}} threshold first.", { period: t(editForm.frequency) }), error: true });
+                                                                            setFeedback({ message: t("Disable the existing {{period}} threshold first.", { period: t(editForm.frequency) }), kind: "error" });
                                                                             return;
                                                                         }
                                                                     }
@@ -373,7 +375,7 @@ const ViewThresholdModal = ({ isOpen, onClose, refreshTrigger, onSuccess }: View
                                                                         t => t.sn !== threshold.sn && t.isEnable === true && t.frequency === editForm.frequency
                                                                     );
                                                                     if (otherEnabled) {
-                                                                        setFeedback({ message: t("Disable the existing {{period}} threshold first.", { period: t(editForm.frequency) }), error: true });
+                                                                        setFeedback({ message: t("Disable the existing {{period}} threshold first.", { period: t(editForm.frequency) }), kind: "error" });
                                                                         return;
                                                                     }
                                                                 }

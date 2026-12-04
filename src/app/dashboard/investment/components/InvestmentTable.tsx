@@ -1,5 +1,6 @@
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import { ClipLoader } from "react-spinners";
@@ -122,7 +123,7 @@ export default function InvestmentTable({
       });
 
       onSuccess && onSuccess();
-      toast.success(t("Investment updated successfully"));
+      actionToast.edited(t("Investment updated successfully"));
 
       setInvestment((prev) =>
         prev.map((item) =>
@@ -147,7 +148,7 @@ export default function InvestmentTable({
     try {
       await deleteInvestmentService(sn);
       onSuccess && onSuccess();
-      toast.success(t("investment deleted successfully"));
+      actionToast.deleted(t("investment deleted successfully"));
       setInvestment(investment.filter((investment) => investment.sn !== sn));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("Failed to delete investment."));

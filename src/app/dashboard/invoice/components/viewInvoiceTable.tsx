@@ -1,5 +1,6 @@
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import { calculateInvoiceTotals } from "@/app/utils/invoiceTotals";
@@ -232,7 +233,7 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
         return updated;
       });
 
-      toast.success(t("Invoice status updated successfully."));
+      actionToast.edited(t("Invoice status updated successfully."));
       onDataChange?.();
       onSuccess?.();
     } catch (error) {
@@ -264,7 +265,7 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
         )
       );
 
-      toast.success(t("Invoice deleted successfully."));
+      actionToast.deleted(t("Invoice deleted successfully."));
       onDataChange?.();
       onSuccess?.();
     } catch (error) {

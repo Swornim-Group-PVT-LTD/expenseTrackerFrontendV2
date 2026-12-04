@@ -1,5 +1,6 @@
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import { ClipLoader } from "react-spinners";
@@ -116,7 +117,7 @@ export default function IncomeTable({
         add_income: editForm.add_income,
         income_category: editForm.income_category,
       });
-      toast.success(t("Income updated successfully"));
+      actionToast.edited(t("Income updated successfully"));
       onSuccess && onSuccess();
       setIncome((prev) =>
         prev.map((item) =>
@@ -141,7 +142,7 @@ export default function IncomeTable({
     try {
       await deleteIncomeService(sn);
       onSuccess && onSuccess();
-      toast.success(t("income deleted successfully"));
+      actionToast.deleted(t("income deleted successfully"));
       setIncome(income.filter((income) => income.sn !== sn));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("Failed to delete income."));

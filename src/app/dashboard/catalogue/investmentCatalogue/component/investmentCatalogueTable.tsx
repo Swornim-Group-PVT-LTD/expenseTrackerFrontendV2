@@ -3,6 +3,7 @@
 // components/investmentCatalogueTable.tsx
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import { ClipLoader } from "react-spinners";
@@ -38,7 +39,7 @@ export default function InvestmentCatalogueTable({ refreshTrigger }: { refreshTr
   const handleDelete = async (id: number) => {
     try {
       await deleteInvestmentCategoryService(id);
-      toast.success(t("Investment category deleted successfully"));
+      actionToast.deleted(t("Investment category deleted successfully"));
       fetchData();
     } catch (error) {
       toast.error(t("Failed to delete investment category"));
@@ -70,7 +71,7 @@ export default function InvestmentCatalogueTable({ refreshTrigger }: { refreshTr
       });
 
       fetchData(); // Refresh data after update
-      toast.success(t("Investment category updated successfully"));
+      actionToast.edited(t("Investment category updated successfully"));
 
       cancelEdit();
     } catch (err) {

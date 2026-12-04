@@ -1,5 +1,6 @@
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import React, { useState, useEffect } from "react";
@@ -47,7 +48,7 @@ export default function ExpenseCatalogueTable({ refreshTrigger }: { refreshTrigg
   const handleDelete = async (id: number) => {
     try {
       await deleteExpenseCategoryService(id);
-      toast.success(t("Expense category deleted successfully"));
+      actionToast.deleted(t("Expense category deleted successfully"));
       fetchData(); // Refresh data after deletion
     } catch (err: any) {
       toast.error(err);
@@ -80,7 +81,7 @@ export default function ExpenseCatalogueTable({ refreshTrigger }: { refreshTrigg
       });
 
       fetchData(); // Refresh data after update
-      toast.success(t("Expense category updated successfully"));
+      actionToast.edited(t("Expense category updated successfully"));
 
       cancelEdit();
     } catch (err) {

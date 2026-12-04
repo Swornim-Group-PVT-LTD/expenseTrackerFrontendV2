@@ -1,5 +1,6 @@
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import { ClipLoader } from "react-spinners";
@@ -138,7 +139,7 @@ export default function SavingTable({
       });
 
       onSuccess && onSuccess();
-      toast.success(t("Saving updated successfully"));
+      actionToast.edited(t("Saving updated successfully"));
       setSaving((prev) =>
         prev.map((item) =>
           item.sn === sn
@@ -157,7 +158,7 @@ export default function SavingTable({
     try {
       await deleteSavingService(sn);
       onSuccess && onSuccess();
-      toast.success(t("saving deleted successfully"));
+      actionToast.deleted(t("saving deleted successfully"));
       setSaving(saving.filter((saving) => saving.sn !== sn));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t("Failed to delete saving."));

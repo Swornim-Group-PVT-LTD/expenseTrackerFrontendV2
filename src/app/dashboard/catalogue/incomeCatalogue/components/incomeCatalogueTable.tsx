@@ -1,5 +1,6 @@
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import React, { useState, useEffect } from "react";
@@ -55,7 +56,7 @@ export default function IncomeCatalogueTable({
   const handleDelete = async (id: number) => {
     try {
       await deleteIncomeCategoryService(id);
-      toast.success(t("Income category deleted successfully"));
+      actionToast.deleted(t("Income category deleted successfully"));
       fetchData(); // Refresh data after deletion
     } catch (err: any) {
       toast.error(err);
@@ -87,7 +88,7 @@ export default function IncomeCatalogueTable({
       });
 
       fetchData(); // Refresh data after update
-      toast.success(t("Income category updated successfully"));
+      actionToast.edited(t("Income category updated successfully"));
 
       cancelEdit();
     } catch (err) {

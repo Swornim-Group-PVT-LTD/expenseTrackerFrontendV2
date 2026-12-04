@@ -1,6 +1,7 @@
 
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -355,7 +356,7 @@ const ExpensesTable = ({
 
       await updateExpenseService(sn, formData);
 
-      toast.success(t("Expense updated successfully."));
+      actionToast.edited(t("Expense updated successfully."));
       cancelEdit();
 
       if (isFilterActive) {
@@ -379,7 +380,7 @@ const ExpensesTable = ({
       setLoading(true);
 
       await deleteExpenseService(sn);
-      toast.success(t("Expense deleted successfully."));
+      actionToast.deleted(t("Expense deleted successfully."));
 
       if (isFilterActive) {
         onDataChange?.();

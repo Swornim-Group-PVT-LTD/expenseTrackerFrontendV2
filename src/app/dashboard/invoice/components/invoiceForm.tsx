@@ -1,6 +1,7 @@
 
 "use client";
 
+import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import { calculateInvoiceTotals } from "@/app/utils/invoiceTotals";
 import React, { useCallback, useEffect, useState } from "react";
@@ -535,7 +536,7 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ onSuccess, edit }) => {
 
             if (edit) {
                 await updateInvoiceService(edit.sn, payload);
-                toast.success(t("Invoice updated successfully."));
+                actionToast.edited(t("Invoice updated successfully."));
             } else {
                 await addInvoiceService(payload);
                 toast.success(t("Invoice {{number}} created successfully.", { number: nextInvoiceNumber }));
