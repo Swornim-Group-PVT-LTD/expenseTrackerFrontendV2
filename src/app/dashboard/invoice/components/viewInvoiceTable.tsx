@@ -503,10 +503,10 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
                           )}
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {invoice.invoice_date || "—"}
+                          {invoice.invoice_date?.slice(0, 10) || "—"}
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {invoice.due_date || "—"}
+                          {invoice.due_date?.slice(0, 10) || "—"}
                         </TableCell>
                         <TableCell>{renderStatusEditor(invoice)}</TableCell>
                         <TableCell>{renderInvoiceActions(invoice)}</TableCell>
@@ -567,13 +567,13 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
                       <div>
                         <p className="text-xs text-gray-500">{t("Invoice Date")}</p>
                         <p className="mt-1 font-medium">
-                          {invoice.invoice_date || "—"}
+                          {invoice.invoice_date?.slice(0, 10) || "—"}
                         </p>
                       </div>
                       <div>
                         <p className="text-xs text-gray-500">{t("Due Date")}</p>
                         <p className="mt-1 font-medium">
-                          {invoice.due_date || "—"}
+                          {invoice.due_date?.slice(0, 10) || "—"}
                         </p>
                       </div>
                       <div>
