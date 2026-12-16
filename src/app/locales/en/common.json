@@ -13,5 +13,7 @@
     "settings": "Settings",
   "language": "Language",
   "catalogue": "Catalogue",
-  "statement": "Statement"
+  "statement": "Statement",
+  "Negative balance": "Negative balance",
+  "The balance for this entry’s date is below zero.": "The balance for this entry’s date is below zero."
 }

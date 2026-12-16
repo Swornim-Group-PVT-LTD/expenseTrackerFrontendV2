@@ -1,5 +1,6 @@
 "use client";
 
+import { warnIfBalanceIsNegative } from "@/app/utils/warnIfBalanceIsNegative";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -132,11 +133,14 @@ export default function SavingTable({
     }
 
     try {
-      await updateSavingService(sn, {
+      const response = await updateSavingService(sn, {
         add_saving: editForm.add_saving,
         saving_category: editForm.saving_category,
         want_to_deduct_from_balance: editForm.want_to_deduct_from_balance,
       });
+      if (editForm.want_to_deduct_from_balance) {
+        warnIfBalanceIsNegative(response.daily_balance?.closing_balance, t);
+      }
 
       onSuccess && onSuccess();
       actionToast.edited(t("Saving updated successfully"));

@@ -1,5 +1,6 @@
 "use client";
 
+import { warnIfBalanceIsNegative } from "@/app/utils/warnIfBalanceIsNegative";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -117,10 +118,11 @@ export default function InvestmentTable({
     }
 
     try {
-      await updateInvestmentService(sn, {
+      const response = await updateInvestmentService(sn, {
         add_investment: editForm.add_investment,
         investment_category: editForm.investment_category,
       });
+      warnIfBalanceIsNegative(response.daily_balance?.closing_balance, t);
 
       onSuccess && onSuccess();
       actionToast.edited(t("Investment updated successfully"));

@@ -1,3 +1,4 @@
+import type { BalanceMutationResponse } from "../types/balanceType";
 // services/SavingService.ts
 import axios from "@/app/services/apiClient";
 import BASE_URL from "@/app/urlConfig/urlConfig";
@@ -14,10 +15,10 @@ const getToken = (): string => {
 // Add new income
 export const addSavingService = async (
   payload: AddSavingPayload
-): Promise<SavingResponse> => {
+): Promise<BalanceMutationResponse<SavingResponse>> => {
   try {
     const token = getToken();
-    const response = await axios.post<SavingResponse>(
+    const response = await axios.post<BalanceMutationResponse<SavingResponse>>(
       `${BASE_URL}/api/savings`,
       payload,
       {
@@ -71,10 +72,10 @@ export const getSavingService = async (): Promise<SavingResponse[]> => {
 export const updateSavingService = async (
   sn: string,
   payload: Partial<AddSavingPayload>
-): Promise<SavingResponse[]> => {
+): Promise<BalanceMutationResponse<SavingResponse>> => {
   try {
     const token = getToken();
-    const response = await axios.put<SavingResponse[]>(
+    const response = await axios.put<BalanceMutationResponse<SavingResponse>>(
       `${BASE_URL}/api/savings/update/${sn}`,
       payload,
       {

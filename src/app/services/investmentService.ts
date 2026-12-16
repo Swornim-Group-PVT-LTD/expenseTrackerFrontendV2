@@ -1,3 +1,4 @@
+import type { BalanceMutationResponse } from "../types/balanceType";
 // services/InvestmentService.ts
 import axios from "@/app/services/apiClient";
 import BASE_URL from "@/app/urlConfig/urlConfig";
@@ -13,10 +14,10 @@ const getToken = (): string => {
 // Add new Investment
 export const addInvestmentService = async (
   payload: AddInvestmentPayload
-): Promise<InvestmentResponse> => {
+): Promise<BalanceMutationResponse<InvestmentResponse>> => {
   try {
     const token = getToken();
-    const response = await axios.post<InvestmentResponse>(
+    const response = await axios.post<BalanceMutationResponse<InvestmentResponse>>(
       `${BASE_URL}/api/investments`,
       payload,
       {
@@ -84,10 +85,10 @@ export const deleteInvestmentService = async (sn: string): Promise<void> => {
 export const updateInvestmentService = async (
   sn: string,
   payload: Partial<AddInvestmentPayload>
-): Promise<InvestmentResponse> => {
+): Promise<BalanceMutationResponse<InvestmentResponse>> => {
   try {
     const token = getToken();
-    const response = await axios.put<InvestmentResponse>(
+    const response = await axios.put<BalanceMutationResponse<InvestmentResponse>>(
       `${BASE_URL}/api/investments/update/${sn}`,
       payload,
       {

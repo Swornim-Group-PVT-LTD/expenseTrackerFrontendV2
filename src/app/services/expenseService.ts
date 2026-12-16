@@ -1,3 +1,4 @@
+import type { BalanceMutationResponse } from "../types/balanceType";
 // services/expenseService.ts
 import axios from "@/app/services/apiClient";
 import BASE_URL from "@/app/urlConfig/urlConfig";
@@ -47,11 +48,11 @@ export const getExpenseAttachment = async (
 // ============================================================
 export const addExpenseService = async (
   payload: FormData,
-): Promise<ExpenseResponse> => {
+): Promise<BalanceMutationResponse<ExpenseResponse>> => {
   try {
     const token = getToken();
 
-    const response = await axios.post<ExpenseResponse>(
+    const response = await axios.post<BalanceMutationResponse<ExpenseResponse>>(
       `${BASE_URL}/api/expenses`,
       payload,
       {
@@ -137,11 +138,11 @@ export const deleteExpenseService = async (sn: string): Promise<void> => {
 export const updateExpenseService = async (
   sn: string,
   payload: FormData,
-): Promise<ExpenseResponse> => {
+): Promise<BalanceMutationResponse<ExpenseResponse>> => {
   try {
     const token = getToken();
 
-    const response = await axios.put<ExpenseResponse>(
+    const response = await axios.put<BalanceMutationResponse<ExpenseResponse>>(
       `${BASE_URL}/api/expenses/update/${sn}`,
       payload,
       {

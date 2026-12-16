@@ -600,5 +600,7 @@
   "Failed to add opening balance. Please try again.": "सुरुको मौज्दात थप्न सकिएन। फेरि प्रयास गर्नुहोस्।",
   "Type to search...": "खोज्न लेख्नुहोस्…",
   "Clear selection": "छनोट हटाउनुहोस्",
-  "No matching options": "मिल्ने विकल्प भेटिएनन्"
+  "No matching options": "मिल्ने विकल्प भेटिएनन्",
+  "Negative balance": "ऋणात्मक मौज्दात",
+  "The balance for this entry’s date is below zero.": "यो कारोबारको मितिको मौज्दात शून्यभन्दा कम छ।"
 }

@@ -36,3 +36,12 @@ export interface MonthlyRemainingBalanceResponse {
     remaining_balance: number;
   }[];
 }
+
+export interface BalanceMutationResponse<T> {
+  message: string;
+  data: T;
+  daily_balance?: {
+    date: string;
+    closing_balance: number;
+  } | null;
+}

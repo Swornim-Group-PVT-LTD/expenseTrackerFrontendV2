@@ -1,6 +1,7 @@
 
 "use client";
 
+import { warnIfBalanceIsNegative } from "@/app/utils/warnIfBalanceIsNegative";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -354,7 +355,8 @@ const ExpensesTable = ({
         formData.append("upload_doc[]", file);
       });
 
-      await updateExpenseService(sn, formData);
+      const response = await updateExpenseService(sn, formData);
+      warnIfBalanceIsNegative(response.daily_balance?.closing_balance, t);
 
       actionToast.edited(t("Expense updated successfully."));
       cancelEdit();

@@ -1,5 +1,6 @@
 "use client";
 
+import { warnIfBalanceIsNegative } from "@/app/utils/warnIfBalanceIsNegative";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
@@ -122,7 +123,10 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
         want_to_deduct_from_balance: deductBalance,
       };
 
-      await addSavingService(payload);
+      const response = await addSavingService(payload);
+      if (deductBalance) {
+        warnIfBalanceIsNegative(response.daily_balance?.closing_balance, t);
+      }
 
       toast.success(
         `Saving of ${currency}${amount} added successfully.` +

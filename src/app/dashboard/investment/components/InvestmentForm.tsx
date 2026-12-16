@@ -1,5 +1,6 @@
 "use client";
 
+import { warnIfBalanceIsNegative } from "@/app/utils/warnIfBalanceIsNegative";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
@@ -123,7 +124,8 @@ const InvestmentForm = ({ onSuccess, balanceCard }: InvestmentFormProps) => {
         investment_category: category,
       };
 
-      await addInvestmentService(payload);
+      const response = await addInvestmentService(payload);
+      warnIfBalanceIsNegative(response.daily_balance?.closing_balance, t);
 
       toast.success(`Investment of ${currency}${amount} added successfully.`);
 

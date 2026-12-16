@@ -1,5 +1,6 @@
 "use client";
 
+import { warnIfBalanceIsNegative } from "@/app/utils/warnIfBalanceIsNegative";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { ArrowRight, FileText, ImagePlus } from "lucide-react";
@@ -163,7 +164,8 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
         formData.append("upload_doc[]", file);
       });
 
-      await addExpenseService(formData);
+      const response = await addExpenseService(formData);
+      warnIfBalanceIsNegative(response.daily_balance?.closing_balance, t);
 
       toast.success(t("Expense of {{amount}} added successfully.", { amount: `${currency}${amount}` }));
 
