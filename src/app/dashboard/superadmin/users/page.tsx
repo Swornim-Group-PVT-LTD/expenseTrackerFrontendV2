@@ -32,7 +32,7 @@ const accountTabs: { value: AccountGroup; label: string }[] = [
   { value: "admin", label: "Admin" },
   { value: "superadmin", label: "Super Admin" },
 ];
-const filterInput = "mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal focus:border-[#056455] focus:outline-2 focus:outline-[#056455]/20";
+const filterInput = "mt-1 block h-10 w-full min-w-0 max-w-full appearance-none box-border rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal focus:border-[#056455] focus:outline-2 focus:outline-[#056455]/20";
 
 function getAccountGroup(user: OverallUser): AccountGroup | null {
   if (user.access_role === "a") return "admin";
@@ -214,16 +214,16 @@ export default function OverallUsers() {
           ))}
         </div>
         <form onSubmit={applyFilters} className="p-4">
-          <fieldset disabled={busy !== null} className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(14rem,2fr)_minmax(12rem,1fr)_minmax(12rem,1fr)_auto]">
-            <label className="text-sm font-semibold">
+          <fieldset disabled={busy !== null} className="grid min-w-0 grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <label className="min-w-0 text-sm font-semibold">
               Search users
               <input type="search" maxLength={120} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name or email" className={filterInput} />
             </label>
-            <label className="text-sm font-semibold">
+            <label className="min-w-0 text-sm font-semibold">
               Created from
               <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
             </label>
-            <label className="text-sm font-semibold">
+            <label className="min-w-0 text-sm font-semibold">
               Created to
               <input type="date" value={to} onChange={(event) => setTo(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
             </label>
@@ -231,7 +231,7 @@ export default function OverallUsers() {
               <button type="submit" className="flex min-h-10 items-center gap-2 rounded-lg bg-[#056455] px-3 text-sm font-semibold text-white hover:bg-[#082c28] disabled:opacity-50">
                 <Search className="size-4" aria-hidden="true" /> Search
               </button>
-              <button type="button" onClick={clearFilters} className={secondary}>Clear</button>
+              <button type="button" onClick={clearFilters} className={`min-h-10 ${secondary}`}>Clear</button>
             </div>
           </fieldset>
           <p id="user-filter-timezone" className="mt-2 text-xs text-slate-600">Dates use your device’s time zone.</p>
