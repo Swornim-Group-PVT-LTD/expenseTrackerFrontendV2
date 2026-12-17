@@ -160,6 +160,7 @@ export default function IncomeTable({
                 <TableRow>
                   <TableHeadCell>ID</TableHeadCell>
                   <TableHeadCell>{t("Income")}</TableHeadCell>
+                  <TableHeadCell>{t("Income Category")}</TableHeadCell>
                   <TableHeadCell>{t("Remarks")}</TableHeadCell>
                   <TableHeadCell>{t("Total Income")}</TableHeadCell>
                   <TableHeadCell>{t("Created Date")}</TableHeadCell>
@@ -171,7 +172,7 @@ export default function IncomeTable({
                 {loading ? (
                   <TableRow>
                     <TableCell
-                      colSpan={6}
+                      colSpan={7}
                       className="text-center font-medium text-gray-500"
                     >
                       <ClipLoader size={22} color="#000000" />
@@ -180,7 +181,7 @@ export default function IncomeTable({
                 ) : income.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={6}
+                      colSpan={7}
                       className="text-center font-medium text-gray-500"
                     >
                       {t("No income found")}
@@ -239,6 +240,9 @@ export default function IncomeTable({
                           row.income_category
                         )}
                       </TableCell>
+                      <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
+                        {row.remarks || "—"}
+                      </TableCell>
                       <TableCell>
                         {maskAmount(
                           row.total_income,
@@ -275,7 +279,7 @@ export default function IncomeTable({
                 {/* TOTAL INCOME BAR */}
                 {income.length > 0 && (
                   <TableRow>
-                    <TableCell colSpan={6}>
+                    <TableCell colSpan={7}>
                       <div
                         className="flex justify-between items-center p-4 text-white font-semibold rounded-lg shadow mt-2"
                         style={{ backgroundColor: "#056455" }}
@@ -368,6 +372,11 @@ export default function IncomeTable({
                     <span className="text-sm text-gray-600">
                       {row.income_category}
                     </span>
+                  )}
+                  {row.remarks && (
+                    <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
+                      <span className="font-semibold">{t("Remarks")}: </span>{row.remarks}
+                    </p>
                   )}
                 </div>
                 <div className="flex flex-col items-end">

@@ -1,6 +1,7 @@
 export interface AddSavingPayload {
   add_saving: number;
   saving_category: string;
+  remarks?: string;
   want_to_deduct_from_balance: boolean;
 }
 

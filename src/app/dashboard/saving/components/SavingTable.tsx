@@ -250,6 +250,7 @@ export default function SavingTable({
                   </TableHeadCell>
                   <TableHeadCell>{t("Saving")}</TableHeadCell>
                   <TableHeadCell>{t("Deduct from balance")}</TableHeadCell>
+                  <TableHeadCell>{t("Saving Category")}</TableHeadCell>
                   <TableHeadCell>{t("Remarks")}</TableHeadCell>
                   <TableHeadCell>{t("Total Saving")}</TableHeadCell>
                   <TableHeadCell>{t("Created Date")}</TableHeadCell>
@@ -262,7 +263,7 @@ export default function SavingTable({
                 {loading ? (
                   <TableRow>
                     <TableCell
-                      colSpan={7}
+                      colSpan={8}
                       className="text-center font-medium text-gray-500"
                     >
                       <ClipLoader size={22} color="#000000" />
@@ -271,7 +272,7 @@ export default function SavingTable({
                 ) : saving.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={7}
+                      colSpan={8}
                       className="text-center font-medium text-gray-500"
                     >
                       {t("No Saving found")}
@@ -336,9 +337,12 @@ export default function SavingTable({
                           />
                         ) : (
                           row.is_transfer && row.source_saving_id
-                            ? `${row.remarks ?? row.saving_category} · Saving #${row.source_saving_id}`
-                            : row.remarks ?? row.saving_category
+                            ? `${row.saving_category} · Saving #${row.source_saving_id}`
+                            : row.saving_category
                         )}
+                      </TableCell>
+                      <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
+                        {row.remarks || "—"}
                       </TableCell>
 
                       <TableCell>
@@ -375,7 +379,7 @@ export default function SavingTable({
                 {/* TOTAL SAVING BAR */}
                 {saving.length > 0 && (
                   <TableRow>
-                    <TableCell colSpan={7}>
+                    <TableCell colSpan={8}>
                       <div
                         className="flex justify-between items-center p-4 text-white font-semibold rounded-lg shadow mt-2"
                         style={{ backgroundColor: "#44eeaa" }}
@@ -476,13 +480,18 @@ export default function SavingTable({
                     </>
                   ) : (
                     <span className="text-sm text-gray-600">
-                      {row.is_transfer ? row.remarks : row.saving_category}
+                      {row.saving_category}
                       {row.want_to_deduct_from_balance && (
                         <span className="text-[10px] ml-1 text-blue-500 font-medium">
                           {t("(Deducted)")}
                         </span>
                       )}
                     </span>
+                  )}
+                  {row.remarks && (
+                    <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
+                      <span className="font-semibold">{t("Remarks")}: </span>{row.remarks}
+                    </p>
                   )}
                 </div>
                 <div className="flex flex-col items-end">

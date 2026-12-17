@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { toast } from "react-toastify";
@@ -27,6 +28,7 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
   const { t } = useTranslation();
   const [amount, setAmount] = useState<number | "">("");
   const [currency, setCurrency] = useState("");
+  const [category, setCategory] = useState("");
   const [remarks, setRemarks] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -102,7 +104,7 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
 
     // Validate category
     const categoryExists = categories.some(
-      (cat) => cat.income_category.toLowerCase() === remarks.toLowerCase(),
+      (cat) => cat.income_category.toLowerCase() === category.toLowerCase(),
     );
 
     if (!categoryExists) {
@@ -115,7 +117,8 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
 
       const payload: AddIncomePayload = {
         add_income: Number(amount),
-        income_category: remarks,
+        income_category: category,
+        remarks: remarks.trim() || undefined,
       };
 
       await addIncomeService(payload);
@@ -124,6 +127,7 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
 
       // Reset
       setAmount("");
+      setCategory("");
       setRemarks("");
 
       onSuccess && onSuccess();
@@ -236,13 +240,15 @@ const IncomeForm = ({ onSuccess }: IncomeFormProps) => {
                 id: cat.id,
                 value: cat.income_category,
               }))}
-              value={remarks}
-              onChange={setRemarks}
+              value={category}
+              onChange={setCategory}
               placeholder={t("Search income category...")}
               className="w-full h-[56px] text-gray-800"
             />
           </div>
         </div>
+
+        <TransactionRemarksInput value={remarks} onChange={setRemarks} />
 
         <div className="mt-5">
           <button

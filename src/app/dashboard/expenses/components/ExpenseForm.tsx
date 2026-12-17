@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { ArrowRight, FileText, ImagePlus } from "lucide-react";
@@ -27,6 +28,7 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
   const { t } = useTranslation();
   const [amount, setAmount] = useState<number | "">("");
 
+  const [category, setCategory] = useState("");
   const [remarks, setRemarks] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -131,7 +133,7 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
   const handleAddExpense = async () => {
     // Validate category
     const categoryExists = categories.some(
-      (cat) => cat.expense_category.toLowerCase() === remarks.toLowerCase(),
+      (cat) => cat.expense_category.toLowerCase() === category.toLowerCase(),
     );
 
     if (!categoryExists) {
@@ -151,7 +153,8 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
       const formData = new FormData();
 
       formData.append("add_expenses", String(amount));
-      formData.append("expense_category", remarks);
+      formData.append("expense_category", category);
+      if (remarks.trim()) formData.append("remarks", remarks.trim());
 
       // Receipt
       if (uploadReceipt) {
@@ -169,6 +172,7 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
 
       // Reset
       setAmount("");
+      setCategory("");
       setRemarks("");
       setUploadReceipt(null);
       setUploadDocs([]);
@@ -326,8 +330,8 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
                   id: cat.id,
                   value: cat.expense_category,
                 }))}
-                value={remarks ?? ""}
-                onChange={setRemarks}
+                value={category ?? ""}
+                onChange={setCategory}
                 placeholder={t("Search expense category...")}
                 className="
                   w-full
@@ -420,6 +424,8 @@ const ExpenseForm = ({ onSuccess, balanceCard }: ExpenseFormProps) => {
               </label>
             </div>
           </div>
+
+          <TransactionRemarksInput value={remarks} onChange={setRemarks} />
 
           {/* ===================================================
               ADD EXPENSE BUTTON

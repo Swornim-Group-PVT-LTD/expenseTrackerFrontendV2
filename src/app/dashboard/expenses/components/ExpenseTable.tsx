@@ -796,8 +796,9 @@ const ExpensesTable = ({
                     {t("Expenses")}
                   </TableHeadCell>
                   <TableHeadCell>
-                    {t("Remarks")}
+                    {t("Expense Category")}
                   </TableHeadCell>
+                  <TableHeadCell>{t("Remarks")}</TableHeadCell>
                   <TableHeadCell>
                     {t("Total Expenses")}
                   </TableHeadCell>
@@ -819,14 +820,14 @@ const ExpensesTable = ({
               <TableBody className="divide-y divide-gray-500">
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-10 text-center">
+                    <TableCell colSpan={9} className="py-10 text-center">
                       <ClipLoader size={24} color={THEME.primary} />
                     </TableCell>
                   </TableRow>
                 ) : dataToDisplay.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={8}
+                      colSpan={9}
                       className="py-10 text-center text-gray-500"
                     >
                       {t("No expenses found.")}
@@ -889,6 +890,9 @@ const ExpensesTable = ({
                               </span>
                             )}
                           </TableCell>
+                          <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
+                            {expense.remarks || "—"}
+                          </TableCell>
 
                           <TableCell>
                             <span className="whitespace-nowrap text-sm font-semibold tabular-nums text-gray-800">
@@ -926,7 +930,7 @@ const ExpensesTable = ({
 
                         {isEditing && (
                           <TableRow className="bg-gray-50">
-                            <TableCell colSpan={8}>
+                            <TableCell colSpan={9}>
                               <div className="rounded-lg border border-gray-200 bg-white p-4">
                                 <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-700">
                                   <Paperclip className="h-4 w-4" />
@@ -945,7 +949,7 @@ const ExpensesTable = ({
 
                 {!isLoading && lastExpense && (
                   <TableRow>
-                    <TableCell colSpan={8}>
+                    <TableCell colSpan={9}>
                       {renderTotalBar()}
                     </TableCell>
                   </TableRow>
@@ -999,6 +1003,11 @@ const ExpensesTable = ({
                     ) : (
                       <p className="wrap-break-word text-sm text-gray-600">
                         {expense.expense_category}
+                      </p>
+                    )}
+                    {expense.remarks && (
+                      <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
+                        <span className="font-semibold">{t("Remarks")}: </span>{expense.remarks}
                       </p>
                     )}
                   </div>

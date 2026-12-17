@@ -118,7 +118,8 @@ function Investment() {
               [
                 { header: "ID", field: "id" },
                 { header: "Investment", field: "add_investment" },
-                { header: "Category", field: "investment_category" },
+                { header: "Investment Category", field: "investment_category" },
+                { header: "Remarks", field: "remarks" },
                 { header: "Total Investment", field: "total_investment" },
                 { header: "Date", field: "created_date" },
               ],
@@ -140,7 +141,8 @@ function Investment() {
               [
                 { header: "ID", field: "id" },
                 { header: t("Investment"), field: "add_investment" },
-                { header: t("Category"), field: "investment_category" },
+                { header: t("Investment Category"), field: "investment_category" },
+                { header: t("Remarks"), field: "remarks" },
                 { header: t("Total Investment"), field: "total_investment" },
                 { header: t("Date"), field: "created_date" },
               ],

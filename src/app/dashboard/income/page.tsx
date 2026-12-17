@@ -123,7 +123,8 @@ function Income() {
               [
                 { header: "ID", field: "id" },
                 { header: "Income", field: "add_income" },
-                { header: "Category", field: "income_category" },
+                { header: "Income Category", field: "income_category" },
+                { header: "Remarks", field: "remarks" },
                 { header: "Total Income", field: "total_income" },
                 { header: "Date", field: "created_date" },
               ],
@@ -143,7 +144,8 @@ function Income() {
               [
                 { header: "ID", field: "id" },
                 { header: t("Income"), field: "add_income" },
-                { header: t("Category"), field: "income_category" },
+                { header: t("Income Category"), field: "income_category" },
+                { header: t("Remarks"), field: "remarks" },
                 { header: t("Total Income"), field: "total_income" },
                 { header: t("Date"), field: "created_date" },
               ],
