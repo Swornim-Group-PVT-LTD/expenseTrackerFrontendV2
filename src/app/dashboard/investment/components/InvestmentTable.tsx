@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -48,6 +49,7 @@ export default function InvestmentTable({
   const [editForm, setEditForm] = useState({
     add_investment: 0,
     investment_category: "",
+    remarks: "",
   });
   const [categories, setCategories] = useState<InvestmentCategoryResponse[]>(
     [],
@@ -93,16 +95,24 @@ export default function InvestmentTable({
     setEditForm({
       add_investment: item.add_investment,
       investment_category: item.investment_category,
+      remarks: item.remarks ?? "",
     });
   };
 
   // Cancel editing
   const cancelEdit = () => {
     setEditingSn(null);
-    setEditForm({ add_investment: 0, investment_category: "" });
+    setEditForm({ add_investment: 0, investment_category: "", remarks: "" });
   };
 
   // Save update
+  const renderRemarksInput = () => (
+    <TransactionRemarksInput
+      value={editForm.remarks}
+      onChange={(remarks) => setEditForm((prev) => ({ ...prev, remarks }))}
+    />
+  );
+
   const saveEdit = async (sn: string) => {
     // Validate category
     const categoryExists = categories.some(
@@ -120,6 +130,7 @@ export default function InvestmentTable({
       await updateInvestmentService(sn, {
         add_investment: editForm.add_investment,
         investment_category: editForm.investment_category,
+        remarks: editForm.remarks.trim(),
       });
 
       onSuccess && onSuccess();
@@ -132,6 +143,7 @@ export default function InvestmentTable({
                 ...item,
                 add_investment: editForm.add_investment,
                 investment_category: editForm.investment_category,
+                remarks: editForm.remarks.trim() || null,
               }
             : item,
         ),
@@ -245,7 +257,7 @@ export default function InvestmentTable({
                         )}
                       </TableCell>
                       <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
-                        {row.remarks || "—"}
+                        {editingSn === row.sn ? renderRemarksInput() : row.remarks || "—"}
                       </TableCell>
                       <TableCell>
                         {maskAmount(row.total_investment, isVisible, currency)}
@@ -373,7 +385,7 @@ export default function InvestmentTable({
                       {row.investment_category}
                     </span>
                   )}
-                  {row.remarks && (
+                  {editingSn === row.sn ? renderRemarksInput() : row.remarks && (
                     <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
                       <span className="font-semibold">{t("Remarks")}: </span>{row.remarks}
                     </p>

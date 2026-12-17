@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -48,6 +49,7 @@ export default function IncomeTable({
   const [editForm, setEditForm] = useState({
     add_income: 0,
     income_category: "",
+    remarks: "",
   });
 
   const [categories, setCategories] = useState<IncomeCategoryResponse[]>([]);
@@ -92,13 +94,21 @@ export default function IncomeTable({
     setEditForm({
       add_income: item.add_income,
       income_category: item.income_category,
+      remarks: item.remarks ?? "",
     });
   };
 
   const cancelEdit = () => {
     setEditingSn(null);
-    setEditForm({ add_income: 0, income_category: "" });
+    setEditForm({ add_income: 0, income_category: "", remarks: "" });
   };
+
+  const renderRemarksInput = () => (
+    <TransactionRemarksInput
+      value={editForm.remarks}
+      onChange={(remarks) => setEditForm((prev) => ({ ...prev, remarks }))}
+    />
+  );
 
   const saveEdit = async (sn: string) => {
     const categoryExists = categories.some(
@@ -116,6 +126,7 @@ export default function IncomeTable({
       await updateIncomeService(sn, {
         add_income: editForm.add_income,
         income_category: editForm.income_category,
+        remarks: editForm.remarks.trim(),
       });
       actionToast.edited(t("Income updated successfully"));
       onSuccess && onSuccess();
@@ -126,6 +137,7 @@ export default function IncomeTable({
                 ...item,
                 add_income: editForm.add_income,
                 income_category: editForm.income_category,
+                remarks: editForm.remarks.trim() || null,
               }
             : item,
         ),
@@ -241,7 +253,7 @@ export default function IncomeTable({
                         )}
                       </TableCell>
                       <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
-                        {row.remarks || "—"}
+                        {editingSn === row.sn ? renderRemarksInput() : row.remarks || "—"}
                       </TableCell>
                       <TableCell>
                         {maskAmount(
@@ -373,7 +385,7 @@ export default function IncomeTable({
                       {row.income_category}
                     </span>
                   )}
-                  {row.remarks && (
+                  {editingSn === row.sn ? renderRemarksInput() : row.remarks && (
                     <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
                       <span className="font-semibold">{t("Remarks")}: </span>{row.remarks}
                     </p>
