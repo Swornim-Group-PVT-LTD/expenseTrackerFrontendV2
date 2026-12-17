@@ -47,11 +47,11 @@ function getAccountGroup(user: OverallUser): AccountGroup | null {
   return null;
 }
 
-function toApiDate(value: string, endOfMinute = false) {
+function toApiDate(value: string, endOfDay = false) {
   if (!value) return undefined;
 
-  const date = new Date(value);
-  if (endOfMinute) date.setSeconds(59);
+  const localTime = endOfDay ? "23:59:59" : "00:00:00";
+  const date = new Date(`${value}T${localTime}`);
 
   return `${date.toISOString().slice(0, 19)}+00:00`;
 }
@@ -114,7 +114,7 @@ export default function OverallUsers() {
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (from && to && new Date(from) > new Date(to)) {
+    if (from && to && from > to) {
       setFilterError("Created to must be at or after Created from.");
       return;
     }
@@ -221,11 +221,11 @@ export default function OverallUsers() {
             </label>
             <label className="text-sm font-semibold">
               Created from
-              <input type="datetime-local" value={from} onChange={(event) => setFrom(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
+              <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
             </label>
             <label className="text-sm font-semibold">
               Created to
-              <input type="datetime-local" value={to} onChange={(event) => setTo(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
+              <input type="date" value={to} onChange={(event) => setTo(event.target.value)} className={filterInput} aria-describedby="user-filter-timezone" />
             </label>
             <div className="flex items-center gap-2">
               <button type="submit" className="flex min-h-10 items-center gap-2 rounded-lg bg-[#056455] px-3 text-sm font-semibold text-white hover:bg-[#082c28] disabled:opacity-50">
@@ -234,7 +234,7 @@ export default function OverallUsers() {
               <button type="button" onClick={clearFilters} className={secondary}>Clear</button>
             </div>
           </fieldset>
-          <p id="user-filter-timezone" className="mt-2 text-xs text-slate-600">Dates and times use your device’s time zone.</p>
+          <p id="user-filter-timezone" className="mt-2 text-xs text-slate-600">Dates use your device’s time zone.</p>
           {filterError && <p role="alert" className="mt-2 text-sm text-red-700">{filterError}</p>}
         </form>
       </div>
