@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   Maximize2,
   Minimize2,
+  Download,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -205,6 +206,34 @@ const ExpensesTable = ({
   const isImageFile = (file: PreviewFile) =>
     file.fileType.startsWith("image/") ||
     /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(file.fileName);
+
+  const downloadAttachment = async (file: PreviewFile) => {
+    try {
+      let downloadUrl = file.url;
+      if (!downloadUrl.startsWith("blob:")) {
+        let attachment = await getExpenseAttachment(downloadUrl);
+        if (!attachment) {
+          // Older expenses may still use public attachment URLs.
+          const response = await fetch(downloadUrl);
+          if (!response.ok) throw new Error("Unable to download attachment.");
+          attachment = await response.blob();
+        }
+
+        downloadUrl = URL.createObjectURL(attachment);
+        const temporaryUrl = downloadUrl;
+        window.setTimeout(() => URL.revokeObjectURL(temporaryUrl), 60_000);
+      }
+
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = file.fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch {
+      toast.error(t("Unable to download the attachment."));
+    }
+  };
 
   const openPreview = async (
     url: string,
@@ -1070,6 +1099,16 @@ const ExpensesTable = ({
               </div>
 
               <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => downloadAttachment(previewFile)}
+                  className="rounded-md p-2 text-gray-600 hover:bg-gray-100"
+                  aria-label={t("Download attachment")}
+                  title={t("Download attachment")}
+                >
+                  <Download className="h-5 w-5" />
+                </button>
+
                 {isImageFile(previewFile) && (
                   <button
                     type="button"

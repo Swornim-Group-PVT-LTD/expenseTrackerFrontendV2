@@ -20,7 +20,7 @@ const getToken = (): string => {
 
 export const getExpenseAttachment = async (
   url: string,
-  signal: AbortSignal,
+  signal?: AbortSignal,
 ): Promise<Blob | null> => {
   const apiOrigin = new URL(BASE_URL).origin;
   const attachmentUrl = new URL(url, apiOrigin);
