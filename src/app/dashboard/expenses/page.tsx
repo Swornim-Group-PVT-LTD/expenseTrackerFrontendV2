@@ -172,7 +172,8 @@ function Expenses() {
               [
                 { header: "ID", field: "id" },
                 { header: "Expense", field: "add_expenses" },
-                { header: "Category", field: "expense_category" },
+                { header: "Expense Category", field: "expense_category" },
+                { header: "Remarks", field: "remarks" },
                 { header: "Total Expenses", field: "total_expenses" },
                 { header: "Date", field: "created_date" },
               ],
@@ -194,7 +195,8 @@ function Expenses() {
               [
                 { header: "ID", field: "id" },
                 { header: t("Expense"), field: "add_expenses" },
-                { header: t("Category"), field: "expense_category" },
+                { header: t("Expense Category"), field: "expense_category" },
+                { header: t("Remarks"), field: "remarks" },
                 { header: t("Total Expenses"), field: "total_expenses" },
                 { header: t("Date"), field: "created_date" },
               ],

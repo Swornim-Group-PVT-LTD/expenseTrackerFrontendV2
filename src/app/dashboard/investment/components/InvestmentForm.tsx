@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
@@ -31,6 +32,7 @@ const InvestmentForm = ({ onSuccess, balanceCard }: InvestmentFormProps) => {
   const [amount, setAmount] = useState<number | "">("");
   const [currency, setCurrency] = useState("");
   const [category, setCategory] = useState("");
+  const [remarks, setRemarks] = useState("");
   const [loading, setLoading] = useState(false);
 
   const [categories, setCategories] = useState<InvestmentCategoryResponse[]>(
@@ -121,6 +123,7 @@ const InvestmentForm = ({ onSuccess, balanceCard }: InvestmentFormProps) => {
       const payload: AddInvestmentPayload = {
         add_investment: Number(amount),
         investment_category: category,
+        remarks: remarks.trim() || undefined,
       };
 
       await addInvestmentService(payload);
@@ -130,6 +133,7 @@ const InvestmentForm = ({ onSuccess, balanceCard }: InvestmentFormProps) => {
       // Reset
       setAmount("");
       setCategory("");
+      setRemarks("");
 
       onSuccess && onSuccess();
 
@@ -257,6 +261,8 @@ const InvestmentForm = ({ onSuccess, balanceCard }: InvestmentFormProps) => {
               DIVIDER
           ==================================================== */}
           <div className="border-t border-gray-100 pt-1" />
+
+          <TransactionRemarksInput value={remarks} onChange={setRemarks} />
 
           {/* ===================================================
               ADD INVESTMENT

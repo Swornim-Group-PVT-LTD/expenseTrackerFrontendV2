@@ -1,6 +1,7 @@
 export interface AddIncomePayload {
   add_income: number;
   income_category: string;
+  remarks?: string;
 }
 
 export interface IncomeResponse {
@@ -10,6 +11,7 @@ export interface IncomeResponse {
   add_income: number;
   total_income: number;
   income_category: string;
+  remarks?: string | null;
   created_date: string; // or Date
   updated_date: string; // or Date
   currency?: string;

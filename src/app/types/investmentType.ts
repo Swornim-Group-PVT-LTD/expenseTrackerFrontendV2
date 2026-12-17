@@ -1,6 +1,7 @@
 export interface AddInvestmentPayload {
   add_investment: number;
   investment_category: string;
+  remarks?: string;
 }
 
 export interface InvestmentResponse {
@@ -10,6 +11,7 @@ export interface InvestmentResponse {
   add_investment: number;
   total_investment: number;
   investment_category: string;
+  remarks?: string | null;
   created_date: string; // or Date
   updated_date: string; // or Date
   currency?: string;

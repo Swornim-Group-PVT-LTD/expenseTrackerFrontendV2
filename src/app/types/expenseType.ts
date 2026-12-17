@@ -1,6 +1,7 @@
 export interface AddExpensePayload {
   add_expenses: number;
   expense_category: string;
+  remarks?: string;
 }
 
 export interface ExpenseDocument {
@@ -21,6 +22,7 @@ export interface ExpenseResponse {
   add_expenses: number;
   total_expenses: number;
   expense_category: string;
+  remarks?: string | null;
 
   // Receipt
   upload_receipt?: string | null;

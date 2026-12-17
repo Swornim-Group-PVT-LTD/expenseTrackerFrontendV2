@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { useTranslation } from "react-i18next";
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
@@ -30,6 +31,7 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
   const { t } = useTranslation();
   const [amount, setAmount] = useState<number | "">("");
   const [currency, setCurrency] = useState("");
+  const [category, setCategory] = useState("");
   const [remarks, setRemarks] = useState("");
   const [loading, setLoading] = useState(false);
   const [deductBalance, setDeductBalance] = useState(false);
@@ -105,7 +107,7 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
 
     // Validate category
     const categoryExists = categories.some(
-      (cat) => cat.saving_category.toLowerCase() === remarks.toLowerCase(),
+      (cat) => cat.saving_category.toLowerCase() === category.toLowerCase(),
     );
 
     if (!categoryExists) {
@@ -118,7 +120,8 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
 
       const payload: AddSavingPayload = {
         add_saving: Number(amount),
-        saving_category: remarks,
+        saving_category: category,
+        remarks: remarks.trim() || undefined,
         want_to_deduct_from_balance: deductBalance,
       };
 
@@ -131,6 +134,7 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
 
       // Reset
       setAmount("");
+      setCategory("");
       setRemarks("");
       setDeductBalance(false);
 
@@ -246,8 +250,8 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
                   id: cat.id,
                   value: cat.saving_category,
                 }))}
-                value={remarks}
-                onChange={setRemarks}
+                value={category}
+                onChange={setCategory}
                 placeholder={t("Search saving category...")}
                 className="w-full h-12 text-gray-800"
               />
@@ -292,6 +296,8 @@ const SavingForm = ({ onSuccess, balanceCard }: SavingFormProps) => {
               DIVIDER
           ==================================================== */}
           <div className="border-t border-gray-100 pt-1" />
+
+          <TransactionRemarksInput value={remarks} onChange={setRemarks} />
 
           {/* ===================================================
               ADD SAVING
