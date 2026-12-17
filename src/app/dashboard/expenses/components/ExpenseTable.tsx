@@ -612,8 +612,20 @@ const ExpensesTable = ({
     );
   };
 
+  const renderSavedAttachment = (url: string, fileName: string, mimeType: string) => (
+    <button
+      type="button"
+      onClick={() => openPreview(url, fileName, mimeType)}
+      className="inline-flex max-w-full items-center gap-1.5 rounded text-xs font-medium text-blue-700 underline hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-2"
+      title={fileName}
+    >
+      <Paperclip className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className="truncate">{fileName}</span>
+    </button>
+  );
+
   // EDIT ATTACHMENTS
-  const renderEditAttachments = () => (
+  const renderEditAttachments = (expense: ExpenseResponse) => (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div>
         <label
@@ -622,6 +634,18 @@ const ExpensesTable = ({
         >
           {t("Replace Receipt")}
         </label>
+
+        {expense.upload_receipt_url && (
+          <div className="mb-2">
+            {renderSavedAttachment(
+              expense.upload_receipt_url,
+              expense.upload_receipt?.split("/").pop() || t("Receipt"),
+              expense.upload_receipt?.toLowerCase().endsWith(".pdf")
+                ? "application/pdf"
+                : "image/*",
+            )}
+          </div>
+        )}
 
         <input
           ref={editReceiptInputRef}
@@ -644,8 +668,22 @@ const ExpensesTable = ({
           htmlFor="edit_upload_doc"
           className="mb-1.5 block text-xs font-semibold text-gray-600"
         >
-          {t("Add Documents")}
+          {expense.documents?.length ? t("Replace Documents") : t("Add Documents")}
         </label>
+
+        {!!expense.documents?.length && (
+          <ul className="mb-2 space-y-1">
+            {expense.documents.map((attachment) => (
+              <li key={attachment.id}>
+                {renderSavedAttachment(
+                  attachment.file_url,
+                  attachment.file_name,
+                  attachment.file_type,
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <input
           ref={editDocumentsInputRef}
@@ -866,7 +904,7 @@ const ExpensesTable = ({
                                   {t("Update Attachments")}
                                 </div>
 
-                                {renderEditAttachments()}
+                                {renderEditAttachments(expense)}
                               </div>
                             </TableCell>
                           </TableRow>
@@ -979,7 +1017,7 @@ const ExpensesTable = ({
                       {t("Update Attachments")}
                     </div>
 
-                    {renderEditAttachments()}
+                    {renderEditAttachments(expense)}
                   </div>
                 )}
 

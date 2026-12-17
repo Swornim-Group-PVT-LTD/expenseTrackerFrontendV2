@@ -141,7 +141,10 @@ export const updateExpenseService = async (
   try {
     const token = getToken();
 
-    const response = await axios.put<ExpenseResponse>(
+    // Send multipart as POST so PHP parses the files before Laravel resolves PUT.
+    payload.set("_method", "PUT");
+
+    const response = await axios.post<ExpenseResponse>(
       `${BASE_URL}/api/expenses/update/${sn}`,
       payload,
       {
