@@ -1,5 +1,6 @@
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -55,6 +56,7 @@ export default function SavingTable({
   const [editForm, setEditForm] = useState({
     add_saving: 0,
     saving_category: "",
+    remarks: "",
     want_to_deduct_from_balance: false,
   });
 
@@ -103,6 +105,7 @@ export default function SavingTable({
     setEditForm({
       add_saving: item.add_saving,
       saving_category: item.saving_category,
+      remarks: item.remarks ?? "",
       want_to_deduct_from_balance: item.want_to_deduct_from_balance || false,
     });
   };
@@ -113,11 +116,19 @@ export default function SavingTable({
     setEditForm({
       add_saving: 0,
       saving_category: "",
+      remarks: "",
       want_to_deduct_from_balance: false,
     });
   };
 
   // Save update
+  const renderRemarksInput = () => (
+    <TransactionRemarksInput
+      value={editForm.remarks}
+      onChange={(remarks) => setEditForm((prev) => ({ ...prev, remarks }))}
+    />
+  );
+
   const saveEdit = async (sn: string) => {
     // Validate category
     const categoryExists = categories.some(
@@ -135,6 +146,7 @@ export default function SavingTable({
       await updateSavingService(sn, {
         add_saving: editForm.add_saving,
         saving_category: editForm.saving_category,
+        remarks: editForm.remarks.trim(),
         want_to_deduct_from_balance: editForm.want_to_deduct_from_balance,
       });
 
@@ -143,7 +155,7 @@ export default function SavingTable({
       setSaving((prev) =>
         prev.map((item) =>
           item.sn === sn
-            ? { ...item, ...editForm }
+            ? { ...item, ...editForm, remarks: editForm.remarks.trim() || null }
             : item,
         ),
       );
@@ -342,7 +354,7 @@ export default function SavingTable({
                         )}
                       </TableCell>
                       <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
-                        {row.remarks || "—"}
+                        {editingSn === row.sn ? renderRemarksInput() : row.remarks || "—"}
                       </TableCell>
 
                       <TableCell>
@@ -488,7 +500,7 @@ export default function SavingTable({
                       )}
                     </span>
                   )}
-                  {row.remarks && (
+                  {editingSn === row.sn ? renderRemarksInput() : row.remarks && (
                     <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
                       <span className="font-semibold">{t("Remarks")}: </span>{row.remarks}
                     </p>

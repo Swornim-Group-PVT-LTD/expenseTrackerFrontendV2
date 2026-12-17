@@ -1,6 +1,7 @@
 
 "use client";
 
+import TransactionRemarksInput from "@/app/components/TransactionRemarksInput";
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
@@ -85,6 +86,7 @@ const ExpensesTable = ({
   const [editingSn, setEditingSn] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState<number | "">("");
   const [editCategory, setEditCategory] = useState("");
+  const [editRemarks, setEditRemarks] = useState("");
   const [editReceipt, setEditReceipt] = useState<File | null>(null);
   const [editDocuments, setEditDocuments] = useState<File[]>([]);
   const [openAttachment, setOpenAttachment] = useState<string | null>(null);
@@ -290,6 +292,7 @@ const ExpensesTable = ({
     setEditingSn(expense.sn);
     setEditAmount(Number(expense.add_expenses));
     setEditCategory(expense.expense_category);
+    setEditRemarks(expense.remarks ?? "");
     setEditReceipt(null);
     setEditDocuments([]);
     setOpenAttachment(null);
@@ -300,6 +303,7 @@ const ExpensesTable = ({
     setEditingSn(null);
     setEditAmount("");
     setEditCategory("");
+    setEditRemarks("");
     setEditReceipt(null);
     setEditDocuments([]);
     resetFileInputs();
@@ -347,6 +351,13 @@ const ExpensesTable = ({
   };
 
   // SAVE EDIT
+  const renderRemarksInput = () => (
+    <TransactionRemarksInput
+      value={editRemarks}
+      onChange={setEditRemarks}
+    />
+  );
+
   const saveEdit = async (sn: string) => {
     if (
       editAmount === "" ||
@@ -374,6 +385,7 @@ const ExpensesTable = ({
       const formData = new FormData();
       formData.append("add_expenses", String(editAmount));
       formData.append("expense_category", editCategory);
+      formData.append("remarks", editRemarks.trim());
 
       if (editReceipt) {
         formData.append("upload_receipt", editReceipt);
@@ -891,7 +903,7 @@ const ExpensesTable = ({
                             )}
                           </TableCell>
                           <TableCell className="min-w-36 max-w-64 whitespace-pre-wrap break-words">
-                            {expense.remarks || "—"}
+                            {isEditing ? renderRemarksInput() : expense.remarks || "—"}
                           </TableCell>
 
                           <TableCell>
@@ -1005,7 +1017,7 @@ const ExpensesTable = ({
                         {expense.expense_category}
                       </p>
                     )}
-                    {expense.remarks && (
+                    {isEditing ? renderRemarksInput() : expense.remarks && (
                       <p className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600">
                         <span className="font-semibold">{t("Remarks")}: </span>{expense.remarks}
                       </p>
