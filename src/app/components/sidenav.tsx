@@ -20,6 +20,7 @@ import {
   UsersRound,
   KeyRound,
   Archive,
+  Mail,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -86,6 +87,7 @@ const superadminData = [
   { title: "Overall Users", href: superadminRoutes.users, icon: <UsersRound />, color: "bg-blue-600" },
   { title: "Deleted Account log", href: superadminRoutes.deleted, icon: <Archive />, color: "bg-red-600" },
   { title: "OTP generate list", href: superadminRoutes.otp, icon: <KeyRound />, color: "bg-amber-600" },
+  { title: "Email Templates", href: superadminRoutes.emailTemplates, icon: <Mail />, color: "bg-teal-600" },
 ];
 
 export default function Sidebar({ superadmin = false }: { superadmin?: boolean }) {

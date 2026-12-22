@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
-import React, { useRef, useState } from "react";
+import React, { useImperativeHandle, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Download, FileText, Printer, X } from "lucide-react";
 import { ClipLoader } from "react-spinners";
@@ -17,9 +17,15 @@ import type {
     InvoiceItem,
 } from "@/app/types/invoiceType";
 
+export interface InvoicePdfHandle {
+    createPdf: () => Promise<Blob>;
+}
+
 interface InvoiceTemplateProps {
     invoice: InvoiceResponse;
     onClose: () => void;
+    attachmentOnly?: boolean;
+    pdfRef?: React.Ref<InvoicePdfHandle>;
 }
 
 type CurrencyInfo = {
@@ -122,6 +128,8 @@ const getRowAmount = (item: InvoiceItem): number => {
 export default function InvoiceTemplate({
     invoice,
     onClose,
+    attachmentOnly = false,
+    pdfRef,
 }: InvoiceTemplateProps) {
     const { t, i18n } = useTranslation();
     const dateLocale = i18n.language === "np" ? "ne-NP" : "en-GB";
@@ -206,22 +214,14 @@ export default function InvoiceTemplate({
         window.print();
     };
 
-    const handleDownloadPdf = async () => {
+    const buildPdf = async () => {
         const source = printRef.current;
-
-        if (!source) {
-            toast.error(t("Invoice preview is not ready."));
-            return;
-        }
-
-        if (downloading) {
-            return;
-        }
-
+        if (!source) throw new Error(t("Invoice preview is not ready."));
         let clone: HTMLDivElement | null = null;
 
         try {
-            setDownloading(true);
+            const logo = source.querySelector("img");
+            await Promise.allSettled([document.fonts.ready, logo?.decode()]);
 
             clone = source.cloneNode(true) as HTMLDivElement;
 
@@ -345,25 +345,41 @@ export default function InvoiceTemplate({
                 remainingHeight -= pageHeight;
             }
 
+            return pdf;
+        } finally {
+            clone?.remove();
+        }
+    };
+
+    useImperativeHandle(pdfRef, () => ({
+        createPdf: async () => (await buildPdf()).output("blob"),
+    }));
+
+    const handleDownloadPdf = async () => {
+        if (downloading) return;
+        setDownloading(true);
+        try {
+            const pdf = await buildPdf();
             const filename = String(invoice.invoice_number || "invoice")
                 .replace(/[^a-z0-9_-]/gi, "_")
                 .replace(/_+/g, "_");
-
             pdf.save(`${filename}.pdf`);
-
             toast.success(t("Invoice PDF downloaded."));
         } catch (error) {
             console.error("PDF download failed:", error);
             toast.error(t("Unable to download the invoice PDF."));
         } finally {
-            clone?.remove();
             setDownloading(false);
         }
     };
 
     return createPortal(
         <div
-            className="invoice-overlay fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-5"
+            className={attachmentOnly
+                ? "invoice-attachment-render fixed -left-[20000px] top-0 flex w-[960px] pointer-events-none"
+                : "invoice-overlay fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-2 backdrop-blur-sm sm:p-5"}
+            aria-hidden={attachmentOnly || undefined}
+            inert={attachmentOnly || undefined}
             onClick={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}

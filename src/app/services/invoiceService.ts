@@ -236,3 +236,29 @@ export const deleteInvoiceService = async (
     }
   );
 };
+
+export async function prepareInvoiceEmail(sn: string, signal?: AbortSignal) {
+  const { data } = await axios.get<{ data: InvoiceResponse; subject: string }>(
+    `${BASE_URL}/api/invoices/${encodeURIComponent(sn)}/email`,
+    { signal, headers: { Accept: "application/json", Authorization: `Bearer ${getToken()}` } }
+  );
+  return data;
+}
+
+export async function sendInvoiceEmail(sn: string, payload: {
+  email: string;
+  cc?: string;
+  subject?: string;
+  pdf: Blob;
+}) {
+  const form = new FormData();
+  form.append("email", payload.email);
+  if (payload.cc) form.append("cc", payload.cc);
+  if (payload.subject) form.append("subject", payload.subject);
+  form.append("pdf", payload.pdf, "invoice.pdf");
+  const { data } = await axios.post<{ message: string }>(
+    `${BASE_URL}/api/invoices/${encodeURIComponent(sn)}/email`, form,
+    { headers: { Accept: "application/json", Authorization: `Bearer ${getToken()}` } }
+  );
+  return data;
+}

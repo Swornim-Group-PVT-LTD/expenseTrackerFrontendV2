@@ -3,6 +3,7 @@ export const superadminRoutes = {
   users: "/dashboard/superadmin/users",
   deleted: "/dashboard/superadmin/deleted-accounts",
   otp: "/dashboard/superadmin/otp",
+  emailTemplates: "/dashboard/superadmin/email-templates",
 };
 
 export const isSuperadminPath = (pathname: string) =>
