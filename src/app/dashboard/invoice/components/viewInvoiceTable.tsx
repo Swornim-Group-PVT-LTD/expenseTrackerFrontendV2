@@ -3,6 +3,7 @@
 import { actionToast } from "@/app/utils/actionToast";
 import { useTranslation } from "react-i18next";
 import TableActionButton from "@/app/components/TableActionButton";
+import SendInvoiceDialog from "./SendInvoiceDialog";
 import { calculateInvoiceTotals } from "@/app/utils/invoiceTotals";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -18,6 +19,7 @@ import {
   Eye,
   Save,
   FileText,
+  Send,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -53,6 +55,7 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
     const { t } = useTranslation();
   const [invoices, setInvoices] = useState<InvoiceResponse[]>([]);
   const [loading, setLoading] = useState(true);
+  const [emailInvoice, setEmailInvoice] = useState<string | null>(null);
   const [deletingSn, setDeletingSn] = useState<string | number | null>(null);
   const [updatingStatusSn, setUpdatingStatusSn] = useState<
     string | number | null
@@ -416,6 +419,17 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
           disabled={deletingSn !== null}
           busy={deletingSn === sn}
         />
+        <button
+          type="button"
+          title={t("Send Invoice")}
+          aria-label={t("Send Invoice")}
+          aria-haspopup="dialog"
+          disabled={!invoice.sn}
+          onClick={() => invoice.sn && setEmailInvoice(String(invoice.sn))}
+          className="inline-grid size-9 shrink-0 place-items-center rounded-lg text-[#056455] transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-[#056455] disabled:opacity-50"
+        >
+          <Send size={18} aria-hidden="true" />
+        </button>
       </div>
     );
   };
@@ -638,6 +652,17 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
                         disabled={deletingSn !== null}
                         busy={deletingSn === sn}
                       />
+                      <button
+                        type="button"
+                        title={t("Send Invoice")}
+                        aria-label={t("Send Invoice")}
+                        aria-haspopup="dialog"
+                        disabled={!invoice.sn}
+                        onClick={() => invoice.sn && setEmailInvoice(String(invoice.sn))}
+                        className="inline-grid size-9 shrink-0 place-items-center rounded-lg text-[#056455] transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-[#056455] disabled:opacity-50"
+                      >
+                        <Send size={18} aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 );
@@ -646,6 +671,9 @@ const ViewInvoiceTable: React.FC<ViewInvoiceTableProps> = ({
           </>
         )}
       </div>
+      {emailInvoice && (
+        <SendInvoiceDialog sn={emailInvoice} onClose={() => setEmailInvoice(null)} />
+      )}
     </div>
   );
 };
